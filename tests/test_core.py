@@ -236,6 +236,53 @@ class SiteTests(unittest.TestCase):
             self.assertIn("reports/2026/01/02/brief.html", (site / "latest.html").read_text(encoding="utf-8"))
             self.assertIn('rel="icon"', (site / "index.html").read_text(encoding="utf-8"))
 
+    def test_pagination_and_back_link(self):
+        from paper_radar.site import build_site
+
+        with tempfile.TemporaryDirectory() as tmp:
+            reports = Path(tmp) / "reports"
+            for day in ("2026-01-03", "2026-01-02", "2026-01-01"):
+                year, month, day_num = day.split("-")
+                day_dir = reports / year / month / day_num
+                day_dir.mkdir(parents=True)
+                (day_dir / "brief.html").write_text(
+                    '<!doctype html><html><head><title>x</title></head>'
+                    '<body><div class="page">old report</div></body></html>',
+                    encoding="utf-8",
+                )
+                (day_dir / "meta.json").write_text(
+                    json.dumps(
+                        {
+                            "generated_at": "x",
+                            "candidates": 3,
+                            "focus_count": 1,
+                            "worth_count": 0,
+                            "top": [{"rank": 1, "title": "T", "score": 0.5}],
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+
+            cfg = Config.load()
+            cfg.set("report.archive_page_size", 2)
+            site = Path(tmp) / "site"
+            entries = build_site(reports, site, cfg=cfg)
+            self.assertEqual(len(entries), 3)
+
+            index = (site / "index.html").read_text(encoding="utf-8")
+            self.assertIn("page/2/index.html", index)
+            self.assertIn("reports/2026/01/03/brief.html", index)
+            self.assertNotIn("reports/2026/01/01/brief.html", index)
+
+            page2 = (site / "page" / "2" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("../../reports/2026/01/01/brief.html", page2)
+            self.assertIn("../../index.html", page2)
+            self.assertIn("第 2 / 2 页", page2)
+
+            report_html = (site / "reports" / "2026" / "01" / "03" / "brief.html").read_text(encoding="utf-8")
+            self.assertIn("返回首页", report_html)
+            self.assertIn('rel="icon"', report_html)
+
 
 if __name__ == "__main__":
     unittest.main()

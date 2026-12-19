@@ -74,6 +74,7 @@ DEFAULTS: Dict[str, Any] = {
         "dir": "reports",
         "data_dir": "data",
         "top_table_rows": 60,
+        "archive_page_size": 5,
         "open_after": False,
         "keep_days": 90,
     },

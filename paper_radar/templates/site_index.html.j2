@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ site_name }}</title>
+<title>{{ site_name }}{% if page > 1 %} · 第 {{ page }} 页{% endif %}</title>
 <meta name="description" content="{{ tagline }}">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="{{ root_prefix }}favicon.svg">
+<link rel="icon" type="image/x-icon" href="{{ root_prefix }}favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ root_prefix }}favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ root_prefix }}favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ root_prefix }}apple-touch-icon.png">
 <meta name="theme-color" content="#1b1c1f">
 <style>
   :root{
@@ -50,6 +50,11 @@
   .top .score{flex:none;width:38px;color:var(--accent);font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums}
   .top .t{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .more{display:inline-block;margin-top:8px;font-size:13px;font-weight:600}
+  .pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin:30px 0 6px;flex-wrap:wrap}
+  .pagebtn{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;
+    background:#fff;color:var(--ink-2);font-size:13px;font-weight:600}
+  .pagebtn:hover{color:var(--accent);border-color:var(--accent)}
+  .pageinfo{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
   footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
   footer p{margin:5px 0}
   @media (max-width:640px){
@@ -70,7 +75,7 @@
     <p class="tagline">{{ tagline }}</p>
     <div class="actions">
       {% if latest %}
-      <a class="btn primary" href="{{ latest.url }}">阅读最新一期 · {{ latest.day }}</a>
+      <a class="btn primary" href="{{ root_prefix }}{{ latest.url }}">阅读最新一期 · {{ latest.day }}</a>
       {% endif %}
       <a class="btn" href="{{ repo_url }}" target="_blank" rel="noopener">GitHub 仓库</a>
     </div>
@@ -101,13 +106,21 @@
         </li>
         {% endfor %}
       </ol>
-      <a class="more" href="{{ entry.url }}">查看当日日报 →</a>
+      <a class="more" href="{{ root_prefix }}{{ entry.url }}">查看当日日报 →</a>
     </div>
   </article>
   {% endfor %}
 
   {% if not entries %}
   <p>还没有日报。等第一次定时任务跑完就会出现。</p>
+  {% endif %}
+
+  {% if total_pages > 1 %}
+  <nav class="pagination" aria-label="分页">
+    {% if prev_url %}<a class="pagebtn" href="{{ prev_url }}">← 上一页</a>{% endif %}
+    <span class="pageinfo">第 {{ page }} / {{ total_pages }} 页</span>
+    {% if next_url %}<a class="pagebtn" href="{{ next_url }}">下一页 →</a>{% endif %}
+  </nav>
   {% endif %}
 
   <footer>

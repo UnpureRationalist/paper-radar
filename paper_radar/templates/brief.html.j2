@@ -33,6 +33,10 @@
   a{color:var(--teal);text-decoration:none;border-bottom:1px solid rgba(15,118,110,.25)}
   a:hover{color:var(--accent);border-bottom-color:rgba(180,83,9,.35)}
   .page{max-width:960px;margin:0 auto;padding:48px 22px 80px}
+  .topbar{margin:0 0 18px}
+  .backhome{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);
+    text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:#fff}
+  .backhome:hover{color:var(--accent);border-color:var(--accent)}
 
   /* hero */
   .hero{padding:18px 0 30px;border-bottom:1px solid var(--line);margin-bottom:36px}
@@ -147,6 +151,8 @@
 </head>
 <body>
 <div class="page">
+
+  <div class="topbar"><a class="backhome" href="../../../../">← 返回首页</a></div>
 
   <header class="hero">
     <div class="kicker">{{ product }}</div>
