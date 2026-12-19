@@ -1,0 +1,51 @@
+{
+  "day": "2026-12-15",
+  "generated_at": "2026-12-19 08:21",
+  "candidates": 285,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.23532",
+      "title": "CoKV: Accelerating Multi-Agent Serving with KV Page Ownership",
+      "score": 0.812,
+      "one_liner": "数据并行rank共享KV页所有权，池化PCIe带宽并解耦负载均衡",
+      "url": "https://arxiv.org/abs/2612.23532v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.24012",
+      "title": "Where the Interconnect Time Goes in MoE Decode - from System-on-Wafer to Scale-Out Clusters",
+      "score": 0.766,
+      "one_liner": "MoE解码互连时间归因，给出SoW到集群的带宽/延迟优化杠杆",
+      "url": "https://arxiv.org/abs/2612.24012v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.25078",
+      "title": "Estimating LLM Serving Latency Near and Beyond the Training Data",
+      "score": 0.746,
+      "one_liner": "系统研究LLM服务延迟预测在训练数据外的泛化误差与修正方法",
+      "url": "https://arxiv.org/abs/2612.25078v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.24905",
+      "title": "FlashFix: Live Failure Recovery for Distributed Training via Node Hot-Swapping",
+      "score": 0.742,
+      "one_liner": "用SmartNIC镜像梯度维护热备节点，故障0.4-14秒热切换恢复",
+      "url": "https://arxiv.org/abs/2612.24905v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.25579",
+      "title": "SafeServe: Securing LLM Agents via Introspective Serving",
+      "score": 0.736,
+      "one_liner": "在推理引擎内暴露隐藏态与页级注意力，实现在线注入防护",
+      "url": "https://arxiv.org/abs/2612.25579v1"
+    }
+  ]
+}

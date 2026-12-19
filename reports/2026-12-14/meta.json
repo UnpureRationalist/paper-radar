@@ -1,0 +1,51 @@
+{
+  "day": "2026-12-14",
+  "generated_at": "2026-12-19 08:24",
+  "candidates": 286,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.22935",
+      "title": "BigRabbit: Concurrent Local MoE Serving with Dynamic Right-Sized Batching",
+      "score": 0.796,
+      "one_liner": "消费级GPU MoE卸载服务，动态批大小逼近离线最优",
+      "url": "https://arxiv.org/abs/2612.22935v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.22447",
+      "title": "BOLT-KV: Rethinking KV Movement in Confidential LLM Serving",
+      "score": 0.774,
+      "one_liner": "揭示机密计算下KV迁移干扰，分块提交恢复吞吐",
+      "url": "https://arxiv.org/abs/2612.22447v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.21600",
+      "title": "ChronoServe: High-Throughput Serving for Block-Diffusion Large Language Models",
+      "score": 0.764,
+      "one_liner": "块扩散LLM服务系统，解耦块切换与批调度，吞吐提升显著",
+      "url": "https://arxiv.org/abs/2612.21600v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.21875",
+      "title": "IterSim: Rethinking Training Simulation in the Agent Era",
+      "score": 0.755,
+      "one_liner": "面向智能体驱动优化的训练模拟器，单GPU高精度预测大规模训练",
+      "url": "https://arxiv.org/abs/2612.21875v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.21547",
+      "title": "BubbleTune: Moving Agent Experience into Weights with Spare Serving Capacity",
+      "score": 0.751,
+      "one_liner": "利用服务气泡做在线蒸馏，把 agent 经验写入 LoRA 权重",
+      "url": "https://arxiv.org/abs/2612.21547v1"
+    }
+  ]
+}

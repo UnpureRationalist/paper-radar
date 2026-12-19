@@ -1,0 +1,51 @@
+{
+  "day": "2026-12-12",
+  "generated_at": "2026-12-19 08:30",
+  "candidates": 120,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.20313",
+      "title": "NexTron: Next-Generation Training Engine for Frontier Models",
+      "score": 0.793,
+      "one_liner": "RAM-centric训练引擎，突破HBM容量限制，支持2.8T模型百万上下文",
+      "url": "https://arxiv.org/abs/2612.20313v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.20134",
+      "title": "ScaleShift: Shifting Block Scales to Accelerate Decode Attention on NVFP4 KV Caches",
+      "score": 0.779,
+      "one_liner": "NVFP4 KV cache解码注意力内核优化，消除反量化与softmax瓶颈",
+      "url": "https://arxiv.org/abs/2612.20134v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.19616",
+      "title": "LegoMPS: Transparent Multi-Tenant GPU Sharing with CUDA-Error Isolation and Elastic Resource Reallocation",
+      "score": 0.721,
+      "one_liner": "透明多租户GPU共享，支持CUDA错误隔离与弹性SM重分配",
+      "url": "https://arxiv.org/abs/2612.19616v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.19702",
+      "title": "CKKStream: Memory-Efficient Fully Homomorphic LLM Inference via Quantized Plaintext Streaming",
+      "score": 0.697,
+      "one_liner": "量化明文流式FHE推理，权重存储降8-57倍，单卡跑8B解码",
+      "url": "https://arxiv.org/abs/2612.19702v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.19725",
+      "title": "Dynamic Model Placement for Edge LLM Inference: Benefits and Operating Limits",
+      "score": 0.697,
+      "one_liner": "边缘LLM动态模型放置的经济价值与运行边界分析",
+      "url": "https://arxiv.org/abs/2612.19725v1"
+    }
+  ]
+}

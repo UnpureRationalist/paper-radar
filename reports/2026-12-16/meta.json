@@ -1,0 +1,51 @@
+{
+  "day": "2026-12-16",
+  "generated_at": "2026-12-19 08:18",
+  "candidates": 225,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.26123",
+      "title": "Hybrid Inference: Serving LLMs on Local GPUs with SLO-Aware Remote Offloading",
+      "score": 0.807,
+      "one_liner": "SLO感知混合推理路由器，本地GPU饱和时按需卸载到远端。",
+      "url": "https://arxiv.org/abs/2612.26123v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.26616",
+      "title": "CP-KV Sharding: Breaking the KV Capacity Wall in Context Parallelism for Long-Context LLM Serving",
+      "score": 0.788,
+      "one_liner": "CP下KV分片消除三层冗余，支持MLA/DSA/MTP长上下文服务。",
+      "url": "https://arxiv.org/abs/2612.26616v2"
+    },
+    {
+      "rank": 3,
+      "id": "2612.25912",
+      "title": "RetroInferV2: A Faster and More Accurate Sparse Attention Engine via Second-Order Estimation and GPU-Centric Fused Execution",
+      "score": 0.777,
+      "one_liner": "稀疏注意力引擎升级：二阶估计提升精度，GPU融合执行加速缓存与注意力。",
+      "url": "https://arxiv.org/abs/2612.25912v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.26609",
+      "title": "PD Next: Reconciling Prefill and Decode for High-Goodput Sparse-Attention MoE Serving",
+      "score": 0.774,
+      "one_liner": "统一KV池与抢占式专家共享，调和P/D/F稀疏MoE服务。",
+      "url": "https://arxiv.org/abs/2612.26609v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.26201",
+      "title": "A Roofline Analysis of Communication in Distributed LLM Inference",
+      "score": 0.747,
+      "one_liner": "把通信纳入Roofline，揭示分布式LLM推理优化空间被高估5-10倍",
+      "url": "https://arxiv.org/abs/2612.26201v1"
+    }
+  ]
+}

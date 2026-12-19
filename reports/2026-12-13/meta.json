@@ -1,0 +1,51 @@
+{
+  "day": "2026-12-13",
+  "generated_at": "2026-12-19 08:27",
+  "candidates": 112,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.20507",
+      "title": "LoopServe: Efficient Serving of Looped Language Models at Loop-Step Granularity",
+      "score": 0.736,
+      "one_liner": "面向循环语言模型的循环步粒度服务调度系统",
+      "url": "https://arxiv.org/abs/2612.20507v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.20491",
+      "title": "MORE-MoE: Memory-Optimized Route Expansion for Collaborative MoE Inference at the Edge",
+      "score": 0.725,
+      "one_liner": "边缘MoE协同推理的影子模型量化与候选扩展，降低预测内存开销",
+      "url": "https://arxiv.org/abs/2612.20491v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.20395",
+      "title": "KVStripe: Load-Balanced Execution of Decode Attention in LLM Serving",
+      "score": 0.704,
+      "one_liner": "解码注意力负载均衡的分片执行接口，跨多后端提升goodput",
+      "url": "https://arxiv.org/abs/2612.20395v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.20381",
+      "title": "Interlace: Reclaiming Host KV Cache for LLM Agent Workflows",
+      "score": 0.701,
+      "one_liner": "利用工作流生命周期事件回收主机KV缓存，服务智能体工具调用",
+      "url": "https://arxiv.org/abs/2612.20381v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.20562",
+      "title": "Continuous Formal Verification of Control Planes in Reinforcement Learning Systems",
+      "score": 0.694,
+      "one_liner": "RL 系统控制面声明式规格到 Lean4 验证的持续形式化框架",
+      "url": "https://arxiv.org/abs/2612.20562v1"
+    }
+  ]
+}
