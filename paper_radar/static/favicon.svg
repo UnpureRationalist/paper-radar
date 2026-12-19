@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Paper Radar">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#27282d"/>
+      <stop offset="1" stop-color="#121316"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#ffffff" stroke-opacity=".10"/>
+  <path d="M21 11h17l10 10v29q0 3-3 3H21q-3 0-3-3V14q0-3 3-3z" fill="#f7f4ec"/>
+  <path d="M38 11v10h10z" fill="#d9d2c2"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M25 35a9 9 0 0 1 9 9" stroke="#0f766e" stroke-width="3.4"/>
+    <path d="M25 28a16 16 0 0 1 16 16" stroke="#d97706" stroke-width="3.4"/>
+  </g>
+  <circle cx="25" cy="44" r="3" fill="#b45309"/>
+</svg>

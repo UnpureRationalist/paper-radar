@@ -161,7 +161,10 @@ class SiteTests(unittest.TestCase):
             self.assertTrue((site / "index.html").exists())
             self.assertTrue((site / "latest.html").exists())
             self.assertTrue((site / "reports" / "2026" / "01" / "02" / "brief.html").exists())
+            self.assertTrue((site / "favicon.svg").exists())
+            self.assertTrue((site / "favicon.ico").exists())
             self.assertIn("reports/2026/01/02/brief.html", (site / "latest.html").read_text(encoding="utf-8"))
+            self.assertIn('rel="icon"', (site / "index.html").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
