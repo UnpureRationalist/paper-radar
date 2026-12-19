@@ -18,7 +18,7 @@ DEFAULTS: Dict[str, Any] = {
     "product": {"name": "Paper Radar", "tagline": "", "language": "zh"},
     "sources": {
         "arxiv": {
-            "categories": ["cs.AI", "cs.DC", "cs.DB", "cs.OS"],
+            "categories": ["cs.AI", "cs.DC", "cs.OS"],
             "lookback_days": 1,
             "max_backfill_days": 5,
             "max_results": 1500,

@@ -312,7 +312,7 @@ def compute_features(
 
 def heuristic_score(dims: Dict[str, float], weights: Dict[str, float], paper: Paper, cfg: Config) -> float:
     score = sum(float(weights.get(k, 0.0)) * float(dims.get(k, 0.0)) for k in weights)
-    systems_cats = {"cs.DC", "cs.OS", "cs.DB"}
+    systems_cats = {"cs.DC", "cs.OS"}
     if paper.primary_category in systems_cats:
         score += float(cfg.p("scoring.systems_category_bonus", 0.03) or 0.0)
     return round(max(0.0, min(1.0, score)), 4)

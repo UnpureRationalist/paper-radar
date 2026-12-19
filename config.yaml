@@ -11,11 +11,10 @@ product:
 # ------------------------- 数据源 -------------------------
 sources:
   arxiv:
-    # 你的主战场：AI / 分布式系统 / 数据库 / 操作系统
+    # 你的主战场：AI / 分布式系统 / 操作系统
     categories:
       - cs.AI
       - cs.DC
-      - cs.DB
       - cs.OS
     lookback_days: 1        # 1 = 只取当天提交；2 = 连前一天一起（防漏）
     max_backfill_days: 5    # 当天没有公告数据（周末/时区）时，最多往前回退几天
@@ -312,7 +311,7 @@ scoring:
     impact: 0.18
     clarity: 0.12
 
-  systems_category_bonus: 0.03       # cs.DC / cs.OS / cs.DB 的额外加成
+  systems_category_bonus: 0.03       # cs.DC / cs.OS 的额外加成
   llm_blend_alpha: 0.35              # final = alpha*启发式 + (1-alpha)*LLM
   llm_prefilter_top_n: 60            # 只把启发式前 N 篇送 LLM 打分；想更省改成 30~40
   llm_batch_size: 8

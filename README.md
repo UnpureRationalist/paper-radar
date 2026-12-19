@@ -2,7 +2,7 @@
 
 > 每天 5 分钟，只看与 **AI Infra / LLM 训练推理 / 新架构** 真正相关的论文。
 
-一个可自托管、可解释、可追问的 arXiv 每日精选工具：从 `cs.AI / cs.DC / cs.DB / cs.OS` 里抓当天论文，用「规则信号 + LLM 精评」两层排序，挑出综合分最高的 3–5 篇写成中文卡片，并把全文切片入库，支持带引用的追问。
+一个可自托管、可解释、可追问的 arXiv 每日精选工具：从 `cs.AI / cs.DC / cs.OS` 里抓当天论文，用「规则信号 + LLM 精评」两层排序，挑出综合分最高的 3–5 篇写成中文卡片，并把全文切片入库，支持带引用的追问。
 
 ![日报预览](docs/preview.png)
 
@@ -11,7 +11,7 @@
 ## 1. 它解决什么问题
 
 - arXiv 四个分类每天新增 200–400 篇，`cs.AI` 里大量论文与系统方向无关。
-- 通用热榜（HF Daily Papers）衡量的是**社区热度**，不是**你的偏好**；`cs.DC / cs.DB / cs.OS` 在热榜上几乎没有曝光。
+- 通用热榜（HF Daily Papers）衡量的是**社区热度**，不是**你的偏好**；`cs.DC / cs.OS` 在热榜上几乎没有曝光。
 - 读完摘要仍然会追问：它和 vLLM 的差距在哪？实验规模多大？适不适合我的场景？
 
 所以这个工具做三件事：
@@ -167,7 +167,7 @@ final = α · heuristic + (1-α) · mean(llm_dims)/5      α = 0.35（可配）
 ```yaml
 sources:
   arxiv:
-    categories: [cs.AI, cs.DC, cs.DB, cs.OS]   # 你的领域
+    categories: [cs.AI, cs.DC, cs.OS]   # 你的领域
     lookback_days: 1
     max_backfill_days: 5                       # 当天无公告时自动回退
 
