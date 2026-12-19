@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .config import Config
-from .utils import ensure_dir, log, read_json, write_text
+from .utils import ensure_dir, iter_report_days, log, read_json, write_text
 
 try:
     from jinja2 import Environment, FileSystemLoader, select_autoescape  # type: ignore
@@ -71,16 +71,25 @@ def prune_reports(reports_dir: Path, keep_days: int) -> List[str]:
         return []
     today = datetime.now()
     removed: List[str] = []
-    for report_dir in sorted(Path(reports_dir).iterdir()):
-        if not report_dir.is_dir():
-            continue
+    for day, report_dir in iter_report_days(reports_dir):
         try:
-            day = datetime.strptime(report_dir.name, "%Y-%m-%d")
+            report_day = datetime.strptime(day, "%Y-%m-%d")
         except ValueError:
             continue
-        if (today - day).days > keep_days:
-            shutil.rmtree(report_dir)
-            removed.append(report_dir.name)
+        if (today - report_day).days > keep_days:
+            shutil.rmtree(report_dir, ignore_errors=True)
+            removed.append(day)
+    # clean up empty month/year folders left behind
+    root = Path(reports_dir)
+    if root.exists():
+        for year_dir in root.iterdir():
+            if not year_dir.is_dir():
+                continue
+            for month_dir in list(year_dir.iterdir()):
+                if month_dir.is_dir() and not any(month_dir.iterdir()):
+                    month_dir.rmdir()
+            if not any(year_dir.iterdir()):
+                year_dir.rmdir()
     if removed:
         log("清理旧报告：%s" % ", ".join(removed))
     return removed
@@ -102,9 +111,10 @@ def _render_index(entries: List[Dict[str, Any]], site_name: str, tagline: str, r
 
     items = []
     for entry in entries:
+        href = entry.get("url") or "reports/%s/brief.html" % entry["day"].replace("-", "/")
         items.append(
-            '<li><a href="reports/%s/brief.html">%s</a> — %s 篇候选</li>'
-            % (entry["day"], entry["day"], entry.get("candidates", 0))
+            '<li><a href="%s">%s</a> — %s 篇候选</li>'
+            % (href, entry["day"], entry.get("candidates", 0))
         )
     return (
         "<!doctype html><html lang='zh-CN'><meta charset='utf-8'>"
@@ -131,28 +141,32 @@ def build_site(
         shutil.rmtree(out_reports)
 
     entries: List[Dict[str, Any]] = []
-    for report_dir in sorted(reports_dir.iterdir(), reverse=True):
-        if not report_dir.is_dir() or not (report_dir / "brief.html").exists():
+    for day, report_dir in iter_report_days(reports_dir):
+        if not (report_dir / "brief.html").exists():
             continue
-        meta = _load_meta(report_dir, report_dir.name)
+        meta = _load_meta(report_dir, day)
         if not meta:
             continue
-        dest = ensure_dir(out_reports / report_dir.name)
+        year, month, day_num = day.split("-")
+        dest = ensure_dir(out_reports / year / month / day_num)
         shutil.copy2(report_dir / "brief.html", dest / "brief.html")
+        meta["url"] = "reports/%s/%s/%s/brief.html" % (year, month, day_num)
         entries.append(meta)
+
+    entries.sort(key=lambda item: item.get("day", ""), reverse=True)
 
     site_name = cfg.p("product.name", "Paper Radar · 论文雷达") if cfg else "Paper Radar · 论文雷达"
     tagline = cfg.p("product.tagline", "") if cfg else ""
     html = _render_index(entries, site_name, tagline, repo_url)
     write_text(out_dir / "index.html", html)
     if entries:
-        latest_day = entries[0]["day"]
+        latest = entries[0]
         redirect = (
             "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
             "<title>最新一期</title>"
-            "<meta http-equiv='refresh' content='0; url=reports/%s/brief.html'>"
-            "</head><body><p>正在跳转到 <a href='reports/%s/brief.html'>最新一期（%s）</a>…</p></body></html>"
-            % (latest_day, latest_day, latest_day)
+            "<meta http-equiv='refresh' content='0; url=%s'>"
+            "</head><body><p>正在跳转到 <a href='%s'>最新一期（%s）</a>…</p></body></html>"
+            % (latest["url"], latest["url"], latest["day"])
         )
         write_text(out_dir / "latest.html", redirect)
     log("站点：%s（%s 期日报）" % (out_dir, len(entries)))

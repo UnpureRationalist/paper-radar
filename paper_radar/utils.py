@@ -9,7 +9,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
@@ -191,4 +191,34 @@ def dedupe_keep_order(items: Iterable[str]) -> List[str]:
         if item not in seen:
             seen.add(item)
             out.append(item)
+    return out
+
+
+# --------------------------------------------------------------------------
+# report archive layout: reports/<year>/<month>/<day>/
+# --------------------------------------------------------------------------
+def report_dir_for(reports_dir: Any, day: str) -> Path:
+    """Map ``2026-12-17`` to ``<reports_dir>/2026/12/17``."""
+    parts = str(day).split("-")
+    if len(parts) != 3:
+        raise ValueError("invalid day: %s" % day)
+    return Path(reports_dir).joinpath(*parts)
+
+
+def iter_report_days(reports_dir: Any) -> List[Tuple[str, Path]]:
+    """Return ``[(YYYY-MM-DD, path)]`` for nested report directories, oldest first."""
+    root = Path(reports_dir)
+    if not root.exists():
+        return []
+    out: List[Tuple[str, Path]] = []
+    for year_dir in sorted(root.iterdir()):
+        if not year_dir.is_dir() or not year_dir.name.isdigit():
+            continue
+        for month_dir in sorted(year_dir.iterdir()):
+            if not month_dir.is_dir() or not month_dir.name.isdigit():
+                continue
+            for day_dir in sorted(month_dir.iterdir()):
+                if not day_dir.is_dir() or not day_dir.name.isdigit():
+                    continue
+                out.append(("%s-%s-%s" % (year_dir.name, month_dir.name, day_dir.name), day_dir))
     return out

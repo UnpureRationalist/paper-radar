@@ -2,9 +2,9 @@
 data/
 
 # generated reports: only html / md / meta.json are committed for the Pages archive
-reports/*/brief.json
-reports/*/preview.html
-reports/*/shot*.png
+reports/**/brief.json
+reports/**/preview.html
+reports/**/shot*.png
 
 # generated static site (built by `python -m paper_radar publish`)
 site/

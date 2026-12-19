@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 from .config import Config
 from .models import DIM_LABELS_ZH, DIMS, TIER_LABELS_ZH
 from .store import Store
-from .utils import ensure_dir, log, write_json, write_text
+from .utils import ensure_dir, log, report_dir_for, write_json, write_text
 
 try:
     from jinja2 import Environment, FileSystemLoader, select_autoescape  # type: ignore
@@ -346,7 +346,7 @@ def write_report(
     meta: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Path]:
     brief = build_brief(day, store, cfg, meta)
-    out_dir = ensure_dir(cfg.reports_dir / day)
+    out_dir = ensure_dir(report_dir_for(cfg.reports_dir, day))
     md = render_markdown(brief)
     html_doc = render_html(brief)
     write_text(out_dir / "brief.md", md)

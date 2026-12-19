@@ -140,7 +140,7 @@ class SiteTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             reports = Path(tmp) / "reports"
-            day_dir = reports / "2026-01-02"
+            day_dir = reports / "2026" / "01" / "02"
             day_dir.mkdir(parents=True)
             (day_dir / "brief.html").write_text("<html>ok</html>", encoding="utf-8")
             (day_dir / "meta.json").write_text(
@@ -160,8 +160,8 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(entries[0]["day"], "2026-01-02")
             self.assertTrue((site / "index.html").exists())
             self.assertTrue((site / "latest.html").exists())
-            self.assertTrue((site / "reports" / "2026-01-02" / "brief.html").exists())
-            self.assertIn("reports/2026-01-02/brief.html", (site / "latest.html").read_text(encoding="utf-8"))
+            self.assertTrue((site / "reports" / "2026" / "01" / "02" / "brief.html").exists())
+            self.assertIn("reports/2026/01/02/brief.html", (site / "latest.html").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

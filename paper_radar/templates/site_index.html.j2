@@ -64,7 +64,7 @@
     <p class="tagline">{{ tagline }}</p>
     <div class="actions">
       {% if latest %}
-      <a class="btn primary" href="reports/{{ latest.day }}/brief.html">阅读最新一期 · {{ latest.day }}</a>
+      <a class="btn primary" href="{{ latest.url }}">阅读最新一期 · {{ latest.day }}</a>
       {% endif %}
       <a class="btn" href="{{ repo_url }}" target="_blank" rel="noopener">GitHub 仓库</a>
     </div>
@@ -95,7 +95,7 @@
         </li>
         {% endfor %}
       </ol>
-      <a class="more" href="reports/{{ entry.day }}/brief.html">查看当日日报 →</a>
+      <a class="more" href="{{ entry.url }}">查看当日日报 →</a>
     </div>
   </article>
   {% endfor %}
