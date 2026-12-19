@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-12-17 · Paper Radar · 论文雷达</title>
+<style>
+  :root{
+    --bg:#f5f3ee;
+    --card:#ffffff;
+    --ink:#1b1c1f;
+    --ink-2:#3f4147;
+    --muted:#78756c;
+    --line:#e4dfd3;
+    --accent:#b45309;
+    --accent-soft:#fdf3e3;
+    --teal:#0f766e;
+    --shadow:0 1px 2px rgba(27,28,31,.04),0 8px 24px rgba(27,28,31,.05);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.7;font-size:15.5px;
+  }
+  a{color:var(--teal);text-decoration:none;border-bottom:1px solid rgba(15,118,110,.25)}
+  a:hover{color:var(--accent);border-bottom-color:rgba(180,83,9,.35)}
+  .page{max-width:960px;margin:0 auto;padding:48px 22px 80px}
+
+  /* hero */
+  .hero{padding:18px 0 30px;border-bottom:1px solid var(--line);margin-bottom:36px}
+  .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:650}
+  .hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:10px}
+  h1{font-size:44px;line-height:1.1;margin:0;letter-spacing:-.02em;font-weight:750}
+  .tagline{color:var(--muted);margin:10px 0 0;font-size:15px}
+  .stats{display:flex;gap:22px;flex-wrap:wrap}
+  .stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--muted);letter-spacing:.04em}
+  .stat b.hl{color:var(--accent)}
+
+  h2.section{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+    margin:44px 0 16px;font-weight:700;display:flex;align-items:center;gap:12px}
+  h2.section::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* focus cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:26px 28px 24px 70px;margin-bottom:18px;position:relative}
+  .card .rank{position:absolute;left:-1px;top:-1px;width:46px;height:46px;border-radius:16px 0 16px 0;
+    background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-weight:750;font-size:18px;font-variant-numeric:tabular-nums}
+  .card h3{margin:0 0 6px;font-size:21px;line-height:1.42;font-weight:700;letter-spacing:-.01em}
+  .card h3 a{color:var(--ink);border-bottom:none}
+  .card h3 a:hover{color:var(--accent)}
+  .meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+  .meta .dot{opacity:.45}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;background:#f2efe7;color:var(--ink-2);font-size:11.5px}
+  .pill.code{background:#ecfdf5;color:#047857}
+  .pill.venue{background:#eef2ff;color:#3730a3}
+
+  .scoreline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+  .final{font-size:30px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+  .final small{font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
+  .subscore{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .dims{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 20px}
+  .dim .dim-top{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px}
+  .dim .dim-top b{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
+  .bar{height:5px;border-radius:3px;background:#eee9dd;overflow:hidden}
+  .bar span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#d97706,#0f766e)}
+
+  .oneline{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+    padding:10px 14px;margin:0 0 18px;font-size:15px;color:#5b3a12}
+
+  .summary{font-size:15px;color:var(--ink-2)}
+  .summary h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    margin:18px 0 6px;font-weight:700}
+  .summary p{margin:8px 0}
+  .summary ul{margin:8px 0;padding-left:20px}
+  .summary li{margin:3px 0}
+  .summary blockquote{margin:10px 0;padding:8px 14px;border-left:2px solid var(--line);color:var(--muted)}
+  .summary code{background:#f4f1e9;padding:1px 5px;border-radius:4px;font-size:.9em}
+
+  .reasons{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);
+    font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+  .reasons span{background:#f7f5ef;border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+
+  .foot{margin-top:14px;font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+
+  /* worth list */
+  .worth{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .worth-item{display:flex;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);align-items:baseline}
+  .worth-item:last-child{border-bottom:none}
+  .worth-item .w-rank{font-size:12px;color:var(--muted);width:22px;flex:none;font-variant-numeric:tabular-nums}
+  .worth-item .w-score{font-size:13px;font-weight:700;color:var(--accent);flex:none;width:42px;font-variant-numeric:tabular-nums}
+  .worth-item .w-main{flex:1;min-width:0}
+  .worth-item .w-title{font-size:15px;font-weight:600;line-height:1.45}
+  .worth-item .w-title a{color:var(--ink);border-bottom:none}
+  .worth-item .w-title a:hover{color:var(--accent)}
+  .worth-item .w-note{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .worth-item .w-cats{font-size:11px;color:var(--muted);flex:none}
+
+  /* table */
+  details.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 20px}
+  details.table-wrap summary{cursor:pointer;padding:16px 0;font-weight:600;font-size:14px;color:var(--ink-2)}
+  details.table-wrap summary::marker{color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 18px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    position:sticky;top:0;background:var(--card);white-space:nowrap}
+  td.num{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink-2);white-space:nowrap}
+  .star{color:var(--accent);font-weight:700;margin-left:1px}
+  td.title a{color:var(--ink);border-bottom:none}
+  td.title a:hover{color:var(--accent)}
+  tr.focus-row td{background:#fffbf2}
+  .tier{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:#d6d1c4}
+  .tier.focus{background:var(--accent)}
+  .tier.worth{background:var(--teal)}
+
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  footer p{margin:6px 0}
+  .method{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+  .method span{background:#efede6;border-radius:6px;padding:2px 8px}
+
+  @media (max-width:640px){
+    .page{padding:28px 16px 60px}
+    h1{font-size:32px}
+    .card{padding:22px 18px 20px 58px}
+    .card .rank{width:38px;height:38px;font-size:15px;border-radius:14px 0 14px 0}
+    .dims{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .hero-row{align-items:flex-start}
+    .stats{gap:16px}
+    .worth-item .w-cats{display:none}
+  }
+  @media print{
+    body{background:#fff}
+    .card,.worth,details.table-wrap{box-shadow:none;break-inside:avoid}
+    details.table-wrap{display:block}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="kicker">Paper Radar · 论文雷达</div>
+    <div class="hero-row">
+      <h1>2026-12-17</h1>
+      <div class="stats">
+        <div class="stat"><b>269</b><span>候选论文</span></div>
+        <div class="stat"><b>269</b><span>进入评分</span></div>
+        <div class="stat"><b class="hl">5</b><span>今日重点</span></div>
+        <div class="stat"><b>12</b><span>值得关注</span></div>
+      </div>
+    </div>
+    <p class="tagline">每天 5 分钟，只看与你的系统方向真正相关的论文 · 覆盖 cs.AI / cs.DC / cs.DB / cs.OS · 生成于 2026-12-19 07:44</p>
+  </header>
+
+  <h2 class="section">今日重点</h2>
+
+  <article class="card">
+    <div class="rank">1</div>
+    <h3><a href="https://arxiv.org/abs/2612.28329v1" target="_blank" rel="noopener">Hiding the MoE All-Reduce Behind the CPU Experts: Early Reduction for Multi-GPU Tensor-Parallel Hybrid Inference</a></h3>
+    <div class="meta">
+      <span>Siju Samuel</span>
+      <span class="dot">·</span>
+      <span>cs.DC</span>
+      <span class="dot">·</span>
+      <a href="https://arxiv.org/abs/2612.28329v1" target="_blank" rel="noopener">arXiv:2612.28329</a>
+    </div>
+
+    <div class="scoreline">
+      <div class="final">0.70<small>/1.00</small></div>
+      <div class="subscore">
+        规则 0.70      </div>
+    </div>
+
+    <div class="dims">
+      <div class="dim">
+        <div class="dim-top"><span>相关性</span><b>1.00</b></div>
+        <div class="bar"><span style="width:100%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>新颖性</span><b>0.30</b></div>
+        <div class="bar"><span style="width:30%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>严谨性</span><b>0.49</b></div>
+        <div class="bar"><span style="width:49%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>影响力</span><b>0.47</b></div>
+        <div class="bar"><span style="width:47%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>清晰度</span><b>0.68</b></div>
+        <div class="bar"><span style="width:68%"></span></div>
+      </div>
+    </div>
+
+<div class="oneline">Hybrid CPU--GPU inference serves a Mixture-of-Experts (MoE) model too…</div>
+    <div class="summary"><h4>要解决的问题</h4>
+<p>With tensor parallelism, one GPU adds the CPU experts' output to its partial before the all-reduce of the partials, so the all-reduce waits for the CPU, the slowest party in small-batch decode; no hybrid system we know of takes it off that path without changing the layer's function.…</p>
+<h4>方法核心</h4>
+<p>（未配置 LLM，摘要中也没有明确的方法句；建议直接读原文。）</p>
+<h4>关键结果</h4>
+<ul>
+<li>In SGLang on four Intel Arc Pro B60 GPUs, decoding with Qwen3-235B-A22B in FP8 with 40 of each layer's 128 experts on the GPUs and recorded expert choices replayed so that every arm does the same expert work at every batch size, early reduction shortens the ti…</li>
+<li>For Qwen3-30B-A3B with 24 of 128 experts on four GPUs (an emulated split) on two Xeon hosts, it saves 4.3% and 5.9% of the token outside the CPU expert step.</li>
+<li>Serving at 0.5 requests per second, early reduction shortens the median inter-token latency by 5.3% (4.5--6.4% over three rounds), while its 99th percentile was longer in each (by a median of 3.8%) for a reason we have not found;…</li>
+</ul>
+<h4>为什么值得你关注</h4>
+<p>命中方向：LLM 推理与服务(100%)、LLM 训练系统(60%)；有开源实现：siju/xpu-kt-early-reduction</p>
+<h4>局限与疑点</h4>
+<ul>
+<li>以上为规则抽取（未配置 LLM），未做语义核对；关键结论请以原文为准。</li>
+</ul></div>
+
+    <div class="reasons">
+<span>命中方向：LLM 推理与服务(100%)、LLM 训练系统(60%)</span><span>有开源实现：siju/xpu-kt-early-reduction</span><span>摘要含 16 处量化结果</span>    </div>
+
+    <div class="foot">
+      <a href="https://arxiv.org/abs/2612.28329v1" target="_blank" rel="noopener">摘要页</a>
+      <a href="https://arxiv.org/pdf/2612.28329v1" target="_blank" rel="noopener">PDF</a>
+    </div>
+  </article>
+  <article class="card">
+    <div class="rank">2</div>
+    <h3><a href="https://arxiv.org/abs/2612.28716v1" target="_blank" rel="noopener">TwinCore: Native-Exact Heterogeneous CPU-GPU Serving for Memory-Constrained MoE Models</a></h3>
+    <div class="meta">
+      <span>Can Xiao, Kangda Cui, Renpeng Zhang et al.</span>
+      <span class="dot">·</span>
+      <span>cs.DC</span>
+      <span class="dot">·</span>
+      <a href="https://arxiv.org/abs/2612.28716v1" target="_blank" rel="noopener">arXiv:2612.28716</a>
+    </div>
+
+    <div class="scoreline">
+      <div class="final">0.66<small>/1.00</small></div>
+      <div class="subscore">
+        规则 0.66      </div>
+    </div>
+
+    <div class="dims">
+      <div class="dim">
+        <div class="dim-top"><span>相关性</span><b>1.00</b></div>
+        <div class="bar"><span style="width:100%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>新颖性</span><b>0.38</b></div>
+        <div class="bar"><span style="width:38%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>严谨性</span><b>0.42</b></div>
+        <div class="bar"><span style="width:42%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>影响力</span><b>0.20</b></div>
+        <div class="bar"><span style="width:20%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>清晰度</span><b>0.73</b></div>
+        <div class="bar"><span style="width:73%"></span></div>
+      </div>
+    </div>
+
+<div class="oneline">Offloading cold experts of Mixture-of-Experts (MoE) models to the CPU…</div>
+    <div class="summary"><h4>要解决的问题</h4>
+<p>We ask whether a CPU can run cold experts at serving speed while matching a deployed GPU's pre-sampling logits bit-for-bit. We present TwinCore, which maps output channels onto AVX2 lanes to mirror native Tensor Core and fused-activation arithmetic, shares one host weight layout with the GPU to avoid duplication and repacking, and pairs an eligibility gate with in-place GPU recovery under the VRAM cap.</p>
+<h4>方法核心</h4>
+<ul>
+<li>We present TwinCore, which maps output channels onto AVX2 lanes to mirror native Tensor Core and fused-activation arithmetic, shares one host weight layout with the GPU to avoid duplication and repacking, and pairs an eligibility gate with in-place GPU recover…</li>
+</ul>
+<h4>关键结果</h4>
+<ul>
+<li>On Qwen4-35B-A3B-FP8 and the BF16 text thinker of Qwen3-Omni-30B-A3B-Instruct, TwinCore matches native logits bit-for-bit on every eligible step.</li>
+<li>At batch 16 (15 GiB, FP8), it reaches 156.1 tok/s (2.10x over GPU staging), retains 97.8% of conventional hybrid throughput (159.7 tok/s), and improves online serving throughput (+45.78% median); on BF16 (23 GiB), it reaches 2.34x over staging.</li>
+<li>On shared-pool vLLM multi-turn chat (BF16, batch 8), TwinCore raises prefix reuse from 114 to 272 tokens/request, cutting time to first visible token by 41.81% (1.72x first-token throughput).</li>
+</ul>
+<h4>为什么值得你关注</h4>
+<p>命中方向：LLM 推理与服务(92%)、新模型结构 / 新算法(60%)；摘要含 10 处量化结果</p>
+<h4>局限与疑点</h4>
+<ul>
+<li>以上为规则抽取（未配置 LLM），未做语义核对；关键结论请以原文为准。</li>
+</ul></div>
+
+    <div class="reasons">
+<span>命中方向：LLM 推理与服务(92%)、新模型结构 / 新算法(60%)</span><span>摘要含 10 处量化结果</span>    </div>
+
+    <div class="foot">
+      <a href="https://arxiv.org/abs/2612.28716v1" target="_blank" rel="noopener">摘要页</a>
+      <a href="https://arxiv.org/pdf/2612.28716v1" target="_blank" rel="noopener">PDF</a>
+    </div>
+  </article>
+  <article class="card">
+    <div class="rank">3</div>
+    <h3><a href="https://arxiv.org/abs/2612.28972v1" target="_blank" rel="noopener">Cov-EPLB: Covariance-Aware Expert Parallel Load Balancing</a></h3>
+    <div class="meta">
+      <span>Ziqi Yin, Bowen Wan, Jiachen Shi et al.</span>
+      <span class="dot">·</span>
+      <span>cs.DC</span>
+      <span class="dot">·</span>
+      <a href="https://arxiv.org/abs/2612.28972v1" target="_blank" rel="noopener">arXiv:2612.28972</a>
+    </div>
+
+    <div class="scoreline">
+      <div class="final">0.62<small>/1.00</small></div>
+      <div class="subscore">
+        规则 0.62      </div>
+    </div>
+
+    <div class="dims">
+      <div class="dim">
+        <div class="dim-top"><span>相关性</span><b>1.00</b></div>
+        <div class="bar"><span style="width:100%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>新颖性</span><b>0.30</b></div>
+        <div class="bar"><span style="width:30%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>严谨性</span><b>0.24</b></div>
+        <div class="bar"><span style="width:24%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>影响力</span><b>0.20</b></div>
+        <div class="bar"><span style="width:20%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>清晰度</span><b>0.73</b></div>
+        <div class="bar"><span style="width:73%"></span></div>
+      </div>
+    </div>
+
+<div class="oneline">Although expert parallelism (EP) scales sparse Mixture-of-Experts (MoE…</div>
+    <div class="summary"><h4>要解决的问题</h4>
+<p>Existing methods balance only the long-term average per-rank load, mitigating first-order mean skew while overlooking second-order fluctuations. In this study, we first decompose cross-rank load variance on real Inkling-FP8 and DeepSeek-V4.1-Flash serving traces, observing that the majority of total imbalance stems from second-order step-to-step fluctuation, i.e., co-activated experts on the same GPU fire together to…</p>
+<h4>方法核心</h4>
+<ul>
+<li>To address this gap, we propose the Covariance-Aware Expert Parallel Load Bal- ancing (Cov-EPLB), which directly minimizes total cross-rank variance.</li>
+</ul>
+<h4>关键结果</h4>
+<ul>
+<li>On 8 NVIDIA B200 GPUs, Cov-EPLB achieves near-oracle performance without extra memory overhead.</li>
+</ul>
+<h4>为什么值得你关注</h4>
+<p>命中方向：LLM 训练系统(92%)、LLM 推理与服务(48%)</p>
+<h4>局限与疑点</h4>
+<ul>
+<li>以上为规则抽取（未配置 LLM），未做语义核对；关键结论请以原文为准。</li>
+</ul></div>
+
+    <div class="reasons">
+<span>命中方向：LLM 训练系统(92%)、LLM 推理与服务(48%)</span>    </div>
+
+    <div class="foot">
+      <a href="https://arxiv.org/abs/2612.28972v1" target="_blank" rel="noopener">摘要页</a>
+      <a href="https://arxiv.org/pdf/2612.28972v1" target="_blank" rel="noopener">PDF</a>
+    </div>
+  </article>
+  <article class="card">
+    <div class="rank">4</div>
+    <h3><a href="https://arxiv.org/abs/2612.28236v1" target="_blank" rel="noopener">RouteSizer: Sizing Wide Expert Parallelism from Routing Statistics in Mixture-of-Experts Inference</a></h3>
+    <div class="meta">
+      <span>Dezhen Lu, Runguo Li, Zixiang Ni et al.</span>
+      <span class="dot">·</span>
+      <span>cs.DC</span>
+      <span class="dot">·</span>
+      <a href="https://arxiv.org/abs/2612.28236v1" target="_blank" rel="noopener">arXiv:2612.28236</a>
+    </div>
+
+    <div class="scoreline">
+      <div class="final">0.58<small>/1.00</small></div>
+      <div class="subscore">
+        规则 0.58      </div>
+    </div>
+
+    <div class="dims">
+      <div class="dim">
+        <div class="dim-top"><span>相关性</span><b>0.86</b></div>
+        <div class="bar"><span style="width:86%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>新颖性</span><b>0.28</b></div>
+        <div class="bar"><span style="width:28%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>严谨性</span><b>0.42</b></div>
+        <div class="bar"><span style="width:42%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>影响力</span><b>0.15</b></div>
+        <div class="bar"><span style="width:15%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>清晰度</span><b>0.73</b></div>
+        <div class="bar"><span style="width:73%"></span></div>
+      </div>
+    </div>
+
+<div class="oneline">Mixture-of-experts serving spreads experts over many GPUs and sets red…</div>
+    <div class="summary"><h4>要解决的问题</h4>
+<p>We present RouteSizer, which predicts from routing statistics the load of the busiest rank, on which every layer waits, and the number of experts a rank touches, and bounds replication; we validate it on recorded routes of Qwen3-30B-A3B, OLMoE-1B-7B and gpt-oss-20b over three corpora and on an inference engine. The main result is the busiest rank.</p>
+<h4>方法核心</h4>
+<ul>
+<li>We present RouteSizer, which predicts from routing statistics the load of the busiest rank, on which every layer waits, and the number of experts a rank touches, and bounds replication;…</li>
+</ul>
+<h4>关键结果</h4>
+<ul>
+<li>We present RouteSizer, which predicts from routing statistics the load of the busiest rank, on which every layer waits, and the number of experts a rank touches, and bounds replication;…</li>
+<li>The distinct experts a rank touches are predicted within 2% in every cell of the five pairs, but not on one corpus of the third model.</li>
+</ul>
+<h4>为什么值得你关注</h4>
+<p>命中方向：LLM 推理与服务(76%)、新模型结构 / 新算法(44%)；摘要含 6 处量化结果</p>
+<h4>局限与疑点</h4>
+<ul>
+<li>以上为规则抽取（未配置 LLM），未做语义核对；关键结论请以原文为准。</li>
+</ul></div>
+
+    <div class="reasons">
+<span>命中方向：LLM 推理与服务(76%)、新模型结构 / 新算法(44%)</span><span>摘要含 6 处量化结果</span>    </div>
+
+    <div class="foot">
+      <a href="https://arxiv.org/abs/2612.28236v1" target="_blank" rel="noopener">摘要页</a>
+      <a href="https://arxiv.org/pdf/2612.28236v1" target="_blank" rel="noopener">PDF</a>
+    </div>
+  </article>
+  <article class="card">
+    <div class="rank">5</div>
+    <h3><a href="https://arxiv.org/abs/2612.28239v1" target="_blank" rel="noopener">Beyond Stage Isolation: Cross-Stage Encoder Reuse and I/O--Compute Orchestration for Open-Loop VLA RL Post-Training</a></h3>
+    <div class="meta">
+      <span>Ming Li, Ziqi Shi, Jiaxin Lai et al.</span>
+      <span class="dot">·</span>
+      <span>cs.DC</span>
+      <span class="dot">·</span>
+      <a href="https://arxiv.org/abs/2612.28239v1" target="_blank" rel="noopener">arXiv:2612.28239</a>
+    </div>
+
+    <div class="scoreline">
+      <div class="final">0.55<small>/1.00</small></div>
+      <div class="subscore">
+        规则 0.55      </div>
+    </div>
+
+    <div class="dims">
+      <div class="dim">
+        <div class="dim-top"><span>相关性</span><b>0.84</b></div>
+        <div class="bar"><span style="width:84%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>新颖性</span><b>0.34</b></div>
+        <div class="bar"><span style="width:34%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>严谨性</span><b>0.22</b></div>
+        <div class="bar"><span style="width:22%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>影响力</span><b>0.15</b></div>
+        <div class="bar"><span style="width:15%"></span></div>
+      </div>
+      <div class="dim">
+        <div class="dim-top"><span>清晰度</span><b>0.73</b></div>
+        <div class="bar"><span style="width:73%"></span></div>
+      </div>
+    </div>
+
+<div class="oneline">Reinforcement learning (RL)-based post-training has become an importan…</div>
+    <div class="summary"><h4>要解决的问题</h4>
+<p>Existing systems primarily organize model execution around algorithmic stages. This stage-bounded execution model limits both computation reuse and I/O-compute overlap.</p>
+<h4>方法核心</h4>
+<ul>
+<li>We present a system for efficient VLA RL post-training that organizes model computation and I/O across stage boundaries according to reuse relationships and task dependencies.</li>
+<li>Our design introduces two complementary mechanisms.</li>
+</ul>
+<h4>关键结果</h4>
+<ul>
+<li>Across dense and MoE models, visual input lengths, and cluster sizes, our system achieves end-to-end speedups of up to 2.80x over VERL with TransferQueue and 2.17x over RLinf.</li>
+</ul>
+<h4>为什么值得你关注</h4>
+<p>命中方向：LLM 训练系统(60%)、数据 / 存储 / 系统(44%)</p>
+<h4>局限与疑点</h4>
+<ul>
+<li>以上为规则抽取（未配置 LLM），未做语义核对；关键结论请以原文为准。</li>
+</ul></div>
+
+    <div class="reasons">
+<span>命中方向：LLM 训练系统(60%)、数据 / 存储 / 系统(44%)</span>    </div>
+
+    <div class="foot">
+      <a href="https://arxiv.org/abs/2612.28239v1" target="_blank" rel="noopener">摘要页</a>
+      <a href="https://arxiv.org/pdf/2612.28239v1" target="_blank" rel="noopener">PDF</a>
+    </div>
+  </article>
+
+  <h2 class="section">也值得关注</h2>
+  <div class="worth">
+    <div class="worth-item">
+      <div class="w-rank">6</div>
+      <div class="w-score">0.55</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.27681v1" target="_blank" rel="noopener">NuXS: Efficient Execution of Adaptive-Compute MoEs</a></div>
+<div class="w-note">Mixture-of-experts (MoE) transformers scale model capacity without a p…</div>      </div>
+      <div class="w-cats">cs.LG</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">7</div>
+      <div class="w-score">0.55</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.29155v1" target="_blank" rel="noopener">Building Agentic Inference Platforms: The Case for Storage</a></div>
+<div class="w-note">Agentic workloads have changed the memory profile of LLM inference: se…</div>      </div>
+      <div class="w-cats">cs.DC</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">8</div>
+      <div class="w-score">0.53</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.29390v1" target="_blank" rel="noopener">Prefix-Cache Thrashing: Stability Limits and Admission Control in LLM Agent Serving</a></div>
+<div class="w-note">Multi-turn LLM agents resend growing contexts each turn, relying on GP…</div>      </div>
+      <div class="w-cats">cs.LG</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">9</div>
+      <div class="w-score">0.52</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.28884v1" target="_blank" rel="noopener">SieveTok: Stateless, Exact GPU Tokenization for Batch and Online Workloads</a></div>
+<div class="w-note">Tokenization maps UTF-8 text to the token IDs consumed by LLM systems,…</div>      </div>
+      <div class="w-cats">cs.DC</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">10</div>
+      <div class="w-score">0.52</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.27765v1" target="_blank" rel="noopener">Beyond Static Fidelity: Append-Observational Distortion for KV Cache Compression</a></div>
+<div class="w-note">Key-value (KV) cache compression is essential for long-context languag…</div>      </div>
+      <div class="w-cats">cs.LG</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">11</div>
+      <div class="w-score">0.51</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.28755v1" target="_blank" rel="noopener">FlowShard: Breaking Serialization Bottlenecks in GPU Graph-Based Search</a></div>
+<div class="w-note">GPU graph-based ANNS exposes abundant parallelism in neighbor expansio…</div>      </div>
+      <div class="w-cats">cs.DC</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">12</div>
+      <div class="w-score">0.49</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.27823v1" target="_blank" rel="noopener">StallRelay: Separating Stall Detection from Recovery in Distributed Training</a></div>
+<div class="w-note">Distributed training can hang with processes alive but iterations stal…</div>      </div>
+      <div class="w-cats">cs.DC</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">13</div>
+      <div class="w-score">0.49</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.28004v1" target="_blank" rel="noopener">Harvest Early, Cool Late: Thermal-Aware LLM Co-Serving for Tool-Calling Agents on Fanless Devices</a></div>
+<div class="w-note">Personal AI environments increasingly co-serve interactive tool-callin…</div>      </div>
+      <div class="w-cats">cs.OS</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">14</div>
+      <div class="w-score">0.48</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.28261v1" target="_blank" rel="noopener">LEAP: Zone-Aware MCTS for LLM Self-Speculative Decoding</a></div>
+<div class="w-note">Self-speculative decoding accelerates LLM inference by using a lightwe…</div>      </div>
+      <div class="w-cats">cs.AI</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">15</div>
+      <div class="w-score">0.48</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.27983v1" target="_blank" rel="noopener">Contention-Aware On-Device LLM Inference with Quality-Predicted KV Cache Compression</a></div>
+<div class="w-note">Smartphones, laptops, and embedded GPUs run LLM inference alongside ot…</div>      </div>
+      <div class="w-cats">cs.AI</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">16</div>
+      <div class="w-score">0.47</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.28874v1" target="_blank" rel="noopener">DIC: Decoupling GPU-Initiated Communication from RNIC Control Interfaces</a></div>
+<div class="w-note">In Mixture-of-Experts (MoE) inference, GPU kernels determine the desti…</div>      </div>
+      <div class="w-cats">cs.AI</div>
+    </div>
+    <div class="worth-item">
+      <div class="w-rank">17</div>
+      <div class="w-score">0.46</div>
+      <div class="w-main">
+        <div class="w-title"><a href="https://arxiv.org/abs/2612.28156v1" target="_blank" rel="noopener">IMPACT: Importance-Aware Prefix Alignment for Cross-Tokenizer Knowledge Distillation</a></div>
+<div class="w-note">Knowledge distillation is an effective approach for compressing large…</div>      </div>
+      <div class="w-cats">cs.CL</div>
+    </div>
+  </div>
+
+  <h2 class="section">评分明细</h2>
+  <details class="table-wrap">
+    <summary>展开 60 篇候选论文的逐维分数与入选层级</summary>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>论文</th><th>相关性</th><th>新颖性</th><th>严谨性</th><th>影响力</th><th>清晰度</th><th>综合</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="focus-row">
+          <td class="num">1</td>
+          <td class="title">
+            <span class="tier focus"></span>
+            <a href="https://arxiv.org/abs/2612.28329v1" target="_blank" rel="noopener">Hiding the MoE All-Reduce Behind the CPU Experts: Early Reduction for Multi-GPU Tensor-Parallel Hybrid Inference</a>
+          </td>
+<td class="num">1.00</td><td class="num">0.30</td><td class="num">0.49</td><td class="num">0.47</td><td class="num">0.68</td>          <td class="num"><b>0.70</b></td>
+        </tr>
+        <tr class="focus-row">
+          <td class="num">2</td>
+          <td class="title">
+            <span class="tier focus"></span>
+            <a href="https://arxiv.org/abs/2612.28716v1" target="_blank" rel="noopener">TwinCore: Native-Exact Heterogeneous CPU-GPU Serving for Memory-Constrained MoE Models</a>
+          </td>
+<td class="num">1.00</td><td class="num">0.38</td><td class="num">0.42</td><td class="num">0.20</td><td class="num">0.73</td>          <td class="num"><b>0.66</b></td>
+        </tr>
+        <tr class="focus-row">
+          <td class="num">3</td>
+          <td class="title">
+            <span class="tier focus"></span>
+            <a href="https://arxiv.org/abs/2612.28972v1" target="_blank" rel="noopener">Cov-EPLB: Covariance-Aware Expert Parallel Load Balancing</a>
+          </td>
+<td class="num">1.00</td><td class="num">0.30</td><td class="num">0.24</td><td class="num">0.20</td><td class="num">0.73</td>          <td class="num"><b>0.62</b></td>
+        </tr>
+        <tr class="focus-row">
+          <td class="num">4</td>
+          <td class="title">
+            <span class="tier focus"></span>
+            <a href="https://arxiv.org/abs/2612.28236v1" target="_blank" rel="noopener">RouteSizer: Sizing Wide Expert Parallelism from Routing Statistics in Mixture-of-Experts Inference</a>
+          </td>
+<td class="num">0.86</td><td class="num">0.28</td><td class="num">0.42</td><td class="num">0.15</td><td class="num">0.73</td>          <td class="num"><b>0.58</b></td>
+        </tr>
+        <tr class="focus-row">
+          <td class="num">5</td>
+          <td class="title">
+            <span class="tier focus"></span>
+            <a href="https://arxiv.org/abs/2612.28239v1" target="_blank" rel="noopener">Beyond Stage Isolation: Cross-Stage Encoder Reuse and I/O--Compute Orchestration for Open-Loop VLA RL Post-Training</a>
+          </td>
+<td class="num">0.84</td><td class="num">0.34</td><td class="num">0.22</td><td class="num">0.15</td><td class="num">0.73</td>          <td class="num"><b>0.55</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">6</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.27681v1" target="_blank" rel="noopener">NuXS: Efficient Execution of Adaptive-Compute MoEs</a>
+          </td>
+<td class="num">0.83</td><td class="num">0.27</td><td class="num">0.42</td><td class="num">0.25</td><td class="num">0.68</td>          <td class="num"><b>0.55</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">7</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.29155v1" target="_blank" rel="noopener">Building Agentic Inference Platforms: The Case for Storage</a>
+          </td>
+<td class="num">0.87</td><td class="num">0.26</td><td class="num">0.20</td><td class="num">0.20</td><td class="num">0.68</td>          <td class="num"><b>0.55</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">8</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.29390v1" target="_blank" rel="noopener">Prefix-Cache Thrashing: Stability Limits and Admission Control in LLM Agent Serving</a>
+          </td>
+<td class="num">0.81</td><td class="num">0.18</td><td class="num">0.37</td><td class="num">0.30</td><td class="num">0.68</td>          <td class="num"><b>0.53</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">9</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.28884v1" target="_blank" rel="noopener">SieveTok: Stateless, Exact GPU Tokenization for Batch and Online Workloads</a>
+          </td>
+<td class="num">0.69</td><td class="num">0.24</td><td class="num">0.37</td><td class="num">0.25</td><td class="num">0.73</td>          <td class="num"><b>0.52</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">10</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.27765v1" target="_blank" rel="noopener">Beyond Static Fidelity: Append-Observational Distortion for KV Cache Compression</a>
+          </td>
+<td class="num">0.67</td><td class="num">0.22</td><td class="num">0.47</td><td class="num">0.42</td><td class="num">0.68</td>          <td class="num"><b>0.52</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">11</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.28755v1" target="_blank" rel="noopener">FlowShard: Breaking Serialization Bottlenecks in GPU Graph-Based Search</a>
+          </td>
+<td class="num">0.47</td><td class="num">0.30</td><td class="num">0.41</td><td class="num">0.55</td><td class="num">0.73</td>          <td class="num"><b>0.51</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">12</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.27823v1" target="_blank" rel="noopener">StallRelay: Separating Stall Detection from Recovery in Distributed Training</a>
+          </td>
+<td class="num">0.64</td><td class="num">0.22</td><td class="num">0.32</td><td class="num">0.25</td><td class="num">0.73</td>          <td class="num"><b>0.49</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">13</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.28004v1" target="_blank" rel="noopener">Harvest Early, Cool Late: Thermal-Aware LLM Co-Serving for Tool-Calling Agents on Fanless Devices</a>
+          </td>
+<td class="num">0.54</td><td class="num">0.26</td><td class="num">0.49</td><td class="num">0.25</td><td class="num">0.73</td>          <td class="num"><b>0.49</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">14</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.28261v1" target="_blank" rel="noopener">LEAP: Zone-Aware MCTS for LLM Self-Speculative Decoding</a>
+          </td>
+<td class="num">0.71</td><td class="num">0.33</td><td class="num">0.27</td><td class="num">0.15</td><td class="num">0.73</td>          <td class="num"><b>0.48</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">15</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.27983v1" target="_blank" rel="noopener">Contention-Aware On-Device LLM Inference with Quality-Predicted KV Cache Compression</a>
+          </td>
+<td class="num">0.64</td><td class="num">0.22</td><td class="num">0.49</td><td class="num">0.20</td><td class="num">0.73</td>          <td class="num"><b>0.48</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">16</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.28874v1" target="_blank" rel="noopener">DIC: Decoupling GPU-Initiated Communication from RNIC Control Interfaces</a>
+          </td>
+<td class="num">0.67</td><td class="num">0.27</td><td class="num">0.37</td><td class="num">0.15</td><td class="num">0.73</td>          <td class="num"><b>0.47</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">17</td>
+          <td class="title">
+            <span class="tier worth"></span>
+            <a href="https://arxiv.org/abs/2612.28156v1" target="_blank" rel="noopener">IMPACT: Importance-Aware Prefix Alignment for Cross-Tokenizer Knowledge Distillation</a>
+          </td>
+<td class="num">0.59</td><td class="num">0.34</td><td class="num">0.27</td><td class="num">0.28</td><td class="num">0.73</td>          <td class="num"><b>0.46</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">18</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28051v1" target="_blank" rel="noopener">SAKI-RL: Kernel-Independent Sampling-Time Alignment for Aggressive Reinforcement Learning Rollouts</a>
+          </td>
+<td class="num">0.45</td><td class="num">0.33</td><td class="num">0.42</td><td class="num">0.47</td><td class="num">0.68</td>          <td class="num"><b>0.46</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">19</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29096v1" target="_blank" rel="noopener">Count the constraints, not the tests: verifier diversity in reinforcement learning from execution feedback</a>
+          </td>
+<td class="num">0.60</td><td class="num">0.30</td><td class="num">0.49</td><td class="num">0.10</td><td class="num">0.68</td>          <td class="num"><b>0.46</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">20</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28436v1" target="_blank" rel="noopener">RTLStrategist: Task-Adaptive and Revisable Workflow Strategies for Multi-Agent RTL Generation</a>
+          </td>
+<td class="num">0.44</td><td class="num">0.24</td><td class="num">0.41</td><td class="num">0.55</td><td class="num">0.64</td>          <td class="num"><b>0.45</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">21</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28028v1" target="_blank" rel="noopener">Weir: Elastic Serving of Test-Time Search under Quality-Aware SLOs</a>
+          </td>
+<td class="num">0.56</td><td class="num">0.28</td><td class="num">0.17</td><td class="num">0.25</td><td class="num">0.73</td>          <td class="num"><b>0.45</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">22</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28288v1" target="_blank" rel="noopener">Chemically Grounded Agentic Molecular Structure Elucidation from Experimental NMR Data</a>
+          </td>
+<td class="num">0.39</td><td class="num">0.33</td><td class="num">0.81</td><td class="num">0.15</td><td class="num">0.73</td>          <td class="num"><b>0.45</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">23</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.27736v1" target="_blank" rel="noopener">Inference Scaling</a>
+          </td>
+<td class="num">0.56</td><td class="num">0.39</td><td class="num">0.36</td><td class="num">0.10</td><td class="num">0.73</td>          <td class="num"><b>0.44</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">24</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29041v1" target="_blank" rel="noopener">When One Sequence Stops: Stopping Semantics and Batched Expert Computation in Diffusion Language Model Serving</a>
+          </td>
+<td class="num">0.60</td><td class="num">0.22</td><td class="num">0.34</td><td class="num">0.20</td><td class="num">0.68</td>          <td class="num"><b>0.43</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">25</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.27994v1" target="_blank" rel="noopener">ToolKV: Turning Tool Waits into Scheduling Opportunities for Programmatic Tool-Calling Agents</a>
+          </td>
+<td class="num">0.56</td><td class="num">0.22</td><td class="num">0.17</td><td class="num">0.20</td><td class="num">0.73</td>          <td class="num"><b>0.43</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">26</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28759v1" target="_blank" rel="noopener">What Do Additional Agents Buy? A Controlled Comparison of Single- & Multi-Agent Systems</a>
+          </td>
+<td class="num">0.45</td><td class="num">0.34</td><td class="num">0.44</td><td class="num">0.30</td><td class="num">0.68</td>          <td class="num"><b>0.43</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">27</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28911v1" target="_blank" rel="noopener">Project Alicization Technical Report: Building ALICE, a Modular Full-Duplex AI Companion with Long-Term Memory and Expressive Speech</a>
+          </td>
+<td class="num">0.39</td><td class="num">0.24</td><td class="num">0.59</td><td class="num">0.32</td><td class="num">0.68</td>          <td class="num"><b>0.42</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">28</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29160v1" target="_blank" rel="noopener">ESPA: An Efficient and Secure Personal Assistant Powered by Trillion-Parameter Models on Consumer Devices</a>
+          </td>
+<td class="num">0.54</td><td class="num">0.26</td><td class="num">0.37</td><td class="num">0.20</td><td class="num">0.68</td>          <td class="num"><b>0.42</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">29</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28290v1" target="_blank" rel="noopener">Training at the Capability Frontier: Self-Improving Search Agents via Policy-Guided Task Synthesis</a>
+          </td>
+<td class="num">0.49</td><td class="num">0.32</td><td class="num">0.49</td><td class="num">0.15</td><td class="num">0.64</td>          <td class="num"><b>0.42</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">30</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28376v1" target="_blank" rel="noopener">AI-Powered Text-to-SQL System for Large Databases</a>
+          </td>
+<td class="num">0.41</td><td class="num">0.31</td><td class="num">0.41</td><td class="num">0.20</td><td class="num">0.68</td>          <td class="num"><b>0.42</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">31</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28626v1" target="_blank" rel="noopener">Policy-Guided Latent Subgoal Learning for Hierarchical Offline Multi-Agent Goal-Conditioned Reinforcement Learning</a>
+          </td>
+<td class="num">0.47</td><td class="num">0.28</td><td class="num">0.27</td><td class="num">0.28</td><td class="num">0.73</td>          <td class="num"><b>0.40</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">32</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.27884v1" target="_blank" rel="noopener">NebulaGuard: A Unified Content-Safety and Action-Risk Guardrail for Mobile GUI Agents</a>
+          </td>
+<td class="num">0.37</td><td class="num">0.30</td><td class="num">0.49</td><td class="num">0.25</td><td class="num">0.73</td>          <td class="num"><b>0.40</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">33</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28692v1" target="_blank" rel="noopener">DeciTrain: Scheduling Decentralized LLM Training with Specialized Decision Models</a>
+          </td>
+<td class="num">0.39</td><td class="num">0.27</td><td class="num">0.22</td><td class="num">0.30</td><td class="num">0.68</td>          <td class="num"><b>0.39</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">34</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.27947v1" target="_blank" rel="noopener">Decision-Process Cards: Rethinking How RL Claims Are Reported</a>
+          </td>
+<td class="num">0.52</td><td class="num">0.40</td><td class="num">0.12</td><td class="num">0.15</td><td class="num">0.68</td>          <td class="num"><b>0.39</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">35</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28305v1" target="_blank" rel="noopener">VDRA: Value Dispersion-Guided Rollout Allocation for Segment-level Policy Optimization</a>
+          </td>
+<td class="num">0.45</td><td class="num">0.35</td><td class="num">0.34</td><td class="num">0.10</td><td class="num">0.73</td>          <td class="num"><b>0.39</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">36</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29156v1" target="_blank" rel="noopener">Gated Delta Hyper-Connections: Separating Residual Mixing from State Retention</a>
+          </td>
+<td class="num">0.34</td><td class="num">0.26</td><td class="num">0.54</td><td class="num">0.28</td><td class="num">0.68</td>          <td class="num"><b>0.39</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">37</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28357v1" target="_blank" rel="noopener">COBIR: Adaptive Intervention-Mode Routing for Cost-Efficient Reasoning</a>
+          </td>
+<td class="num">0.30</td><td class="num">0.36</td><td class="num">0.36</td><td class="num">0.38</td><td class="num">0.73</td>          <td class="num"><b>0.39</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">38</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28038v1" target="_blank" rel="noopener">Mark Now, Sweep Later: Scheduling Context Edits under Prefix Caching in LLM Agents</a>
+          </td>
+<td class="num">0.50</td><td class="num">0.18</td><td class="num">0.37</td><td class="num">0.15</td><td class="num">0.68</td>          <td class="num"><b>0.39</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">39</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29249v1" target="_blank" rel="noopener">Closed-Loop Post-Training of Flow-Matching Policies for Autonomous Driving</a>
+          </td>
+<td class="num">0.52</td><td class="num">0.28</td><td class="num">0.17</td><td class="num">0.15</td><td class="num">0.73</td>          <td class="num"><b>0.39</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">40</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28783v1" target="_blank" rel="noopener">Lossless but Meaningless: A Diagnostic for Latent Communication in Multi-Agent LLMs</a>
+          </td>
+<td class="num">0.39</td><td class="num">0.20</td><td class="num">0.37</td><td class="num">0.33</td><td class="num">0.68</td>          <td class="num"><b>0.38</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">41</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29210v1" target="_blank" rel="noopener">TriLoupe: A Self-Evolving Multimodal Reasoning Agent for Hierarchical Taxonomic Identification and Discovery</a>
+          </td>
+<td class="num">0.41</td><td class="num">0.34</td><td class="num">0.39</td><td class="num">0.10</td><td class="num">0.73</td>          <td class="num"><b>0.38</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">42</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28227v1" target="_blank" rel="noopener">Composable and Exact Context Parallelism for Million-Token LLM Training</a>
+          </td>
+<td class="num">0.48</td><td class="num">0.23</td><td class="num">0.27</td><td class="num">0.15</td><td class="num">0.73</td>          <td class="num"><b>0.38</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">43</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28863v1" target="_blank" rel="noopener">TwinEnv-Bench: Beyond Greenhouse Sandboxes via Counterfactual Evaluation of Reactive and Proactive Environment Adaptation in Software Agents</a>
+          </td>
+<td class="num">0.33</td><td class="num">0.26</td><td class="num">0.64</td><td class="num">0.15</td><td class="num">0.68</td>          <td class="num"><b>0.38</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">44</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28351v1" target="_blank" rel="noopener">From Linguistic Information Density to Pretraining Efficiency: Evidence from Chinese-English Parallel Texts</a>
+          </td>
+<td class="num">0.44</td><td class="num">0.27</td><td class="num">0.37</td><td class="num">0.15</td><td class="num">0.68</td>          <td class="num"><b>0.38</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">45</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.27975v1" target="_blank" rel="noopener">Forging Obstacles into Reasoning via Guided Exploration</a>
+          </td>
+<td class="num">0.36</td><td class="num">0.37</td><td class="num">0.39</td><td class="num">0.15</td><td class="num">0.73</td>          <td class="num"><b>0.37</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">46</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29437v1" target="_blank" rel="noopener">Joint Discrete Diffusion</a>
+          </td>
+<td class="num">0.27</td><td class="num">0.30</td><td class="num">0.24</td><td class="num">0.55</td><td class="num">0.68</td>          <td class="num"><b>0.37</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">47</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28503v1" target="_blank" rel="noopener">On the Bias of Sparse Attention Prefilling: Where the Question Sits Decides the Score</a>
+          </td>
+<td class="num">0.34</td><td class="num">0.28</td><td class="num">0.56</td><td class="num">0.10</td><td class="num">0.73</td>          <td class="num"><b>0.37</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">48</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28478v1" target="_blank" rel="noopener">Merge Once, Then Distill: Rethinking When to Use Expert Weights in Multi-Teacher On-Policy Distillation</a>
+          </td>
+<td class="num">0.26</td><td class="num">0.45</td><td class="num">0.47</td><td class="num">0.20</td><td class="num">0.73</td>          <td class="num"><b>0.37</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">49</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29028v1" target="_blank" rel="noopener">MemDirector: Instance-Conditioned Policy Routing for Adaptive Long-Term Memory Management</a>
+          </td>
+<td class="num">0.49</td><td class="num">0.28</td><td class="num">0.20</td><td class="num">0.10</td><td class="num">0.73</td>          <td class="num"><b>0.37</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">50</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28703v1" target="_blank" rel="noopener">LexBench-Web-Fetch: A Live-Web Content Acquisition Benchmark for Agent-Oriented Browsers and Web Tools</a>
+          </td>
+<td class="num">0.25</td><td class="num">0.32</td><td class="num">0.34</td><td class="num">0.42</td><td class="num">0.73</td>          <td class="num"><b>0.36</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">51</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28734v1" target="_blank" rel="noopener">Street to Earth: Image Geo-localization with Earth Embedding Fields</a>
+          </td>
+<td class="num">0.39</td><td class="num">0.30</td><td class="num">0.41</td><td class="num">0.10</td><td class="num">0.68</td>          <td class="num"><b>0.36</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">52</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29399v1" target="_blank" rel="noopener">CRISP: Validity Criteria for Intervention-Based Chain-of-Thought Faithfulness</a>
+          </td>
+<td class="num">0.28</td><td class="num">0.30</td><td class="num">0.41</td><td class="num">0.33</td><td class="num">0.68</td>          <td class="num"><b>0.36</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">53</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28881v1" target="_blank" rel="noopener">AdMuse Video: A Video Agent for End-to-End Advertising Video Production</a>
+          </td>
+<td class="num">0.13</td><td class="num">0.45</td><td class="num">0.39</td><td class="num">0.47</td><td class="num">0.78</td>          <td class="num"><b>0.36</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">54</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28331v1" target="_blank" rel="noopener">Paired int8 Secure Aggregation for Blockchain-Auditable BLE Federated Learning</a>
+          </td>
+<td class="num">0.40</td><td class="num">0.22</td><td class="num">0.42</td><td class="num">0.10</td><td class="num">0.73</td>          <td class="num"><b>0.36</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">55</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28614v1" target="_blank" rel="noopener">Substrate Before Synthesis: Facts, Abstractions, Perspectives, and Goals as a Provenance-Typed Memory for Agent Continuity</a>
+          </td>
+<td class="num">0.26</td><td class="num">0.22</td><td class="num">0.44</td><td class="num">0.37</td><td class="num">0.73</td>          <td class="num"><b>0.36</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">56</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.27881v1" target="_blank" rel="noopener">AutoGGO: LLM-Driven Auto Discovery of Guidance Graph for Lifelong Multi-Agent Path Finding</a>
+          </td>
+<td class="num">0.45</td><td class="num">0.26</td><td class="num">0.12</td><td class="num">0.20</td><td class="num">0.73</td>          <td class="num"><b>0.35</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">57</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29342v1" target="_blank" rel="noopener">SwiftWAM: Rolling Multi-Horizon Latent World-Action Models from Scratch for Real-Time Manipulation</a>
+          </td>
+<td class="num">0.14</td><td class="num">0.41</td><td class="num">0.49</td><td class="num">0.37</td><td class="num">0.73</td>          <td class="num"><b>0.35</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">58</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.29280v1" target="_blank" rel="noopener">HCG-MoE: A Harsanyi Coalition Game Framework for Multimodal Sentiment Analysis</a>
+          </td>
+<td class="num">0.34</td><td class="num">0.30</td><td class="num">0.44</td><td class="num">0.10</td><td class="num">0.73</td>          <td class="num"><b>0.35</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">59</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28768v1" target="_blank" rel="noopener">Pine Voice 1.0: Real-Time Reasoning for Complex Tasks</a>
+          </td>
+<td class="num">0.25</td><td class="num">0.32</td><td class="num">0.44</td><td class="num">0.25</td><td class="num">0.73</td>          <td class="num"><b>0.35</b></td>
+        </tr>
+        <tr class="">
+          <td class="num">60</td>
+          <td class="title">
+            <span class="tier rest"></span>
+            <a href="https://arxiv.org/abs/2612.28144v1" target="_blank" rel="noopener">Losing Track of Sources: Measuring and Preventing Revocation Errors in Agent Memory Systems</a>
+          </td>
+<td class="num">0.42</td><td class="num">0.18</td><td class="num">0.27</td><td class="num">0.15</td><td class="num">0.73</td>          <td class="num"><b>0.35</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </details>
+
+  <footer>
+    <p><b>评分怎么来的</b>：规则层综合方向关键词、量化结果、开源代码、顶会接收、HF 社区票数等信号；LLM 层对入围论文做 5 维 1-5 分精评，按权重与规则分混合。分数只是筛选工具，不是论文价值的判决。</p>
+    <p>权重：<span class="method">相关性 0.38</span><span class="method">新颖性 0.16</span><span class="method">严谨性 0.16</span><span class="method">影响力 0.18</span><span class="method">清晰度 0.12</span></p>
+    <p>本期候选 269 篇，其中 269 篇完成评分、17 篇取到全文。模型：heuristic。带 <span class="star">*</span> 的分数包含 LLM 精评。</p>
+    <p>复现：<code>python -m paper_radar digest --day 2026-12-17</code> · 追问：<code>python -m paper_radar ask "你的问题"</code></p>
+  </footer>
+
+</div>
+</body>
+</html>
