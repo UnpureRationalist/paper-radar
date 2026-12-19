@@ -1,15 +1,15 @@
 {
   "day": "2026-12-17",
-  "generated_at": "2026-12-19 09:43",
+  "generated_at": "2026-12-19 09:45",
   "candidates": 269,
   "focus_count": 5,
   "worth_count": 12,
   "fulltext": 17,
   "llm_model": "deepseek-chat",
-  "llm_calls": 13,
-  "llm_prompt_tokens": 35060,
-  "llm_completion_tokens": 7540,
-  "llm_cache_hits": 0,
+  "llm_calls": 0,
+  "llm_prompt_tokens": 0,
+  "llm_completion_tokens": 0,
+  "llm_cache_hits": 65,
   "top": [
     {
       "rank": 1,
