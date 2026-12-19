@@ -1,34 +1,38 @@
 {
   "day": "2026-12-17",
-  "generated_at": "2026-12-19 09:16",
+  "generated_at": "2026-12-19 09:43",
   "candidates": 269,
   "focus_count": 5,
   "worth_count": 12,
   "fulltext": 17,
   "llm_model": "deepseek-chat",
+  "llm_calls": 13,
+  "llm_prompt_tokens": 35060,
+  "llm_completion_tokens": 7540,
+  "llm_cache_hits": 0,
   "top": [
     {
       "rank": 1,
-      "id": "2612.28329",
-      "title": "Hiding the MoE All-Reduce Behind the CPU Experts: Early Reduction for Multi-GPU Tensor-Parallel Hybrid Inference",
-      "score": 0.792,
-      "one_liner": "把MoE all-reduce提前到CPU专家计算期间，隐藏主机延迟",
-      "url": "https://arxiv.org/abs/2612.28329v1"
+      "id": "2612.27681",
+      "title": "NuXS: Efficient Execution of Adaptive-Compute MoEs",
+      "score": 0.817,
+      "one_liner": "null专家实现自适应计算，内核与EP跳过空路由，接近FLOP理想",
+      "url": "https://arxiv.org/abs/2612.27681v1"
     },
     {
       "rank": 2,
-      "id": "2612.28038",
-      "title": "Mark Now, Sweep Later: Scheduling Context Edits under Prefix Caching in LLM Agents",
-      "score": 0.785,
-      "one_liner": "前缀缓存下上下文编辑的在线最优调度，LazySweep近最优且省1.6-2.3x输入成本",
-      "url": "https://arxiv.org/abs/2612.28038v1"
+      "id": "2612.28329",
+      "title": "Hiding the MoE All-Reduce Behind the CPU Experts: Early Reduction for Multi-GPU Tensor-Parallel Hybrid Inference",
+      "score": 0.792,
+      "one_liner": "将MoE all-reduce与CPU专家计算重叠，实测解码提速3-4%，工程价值明确",
+      "url": "https://arxiv.org/abs/2612.28329v1"
     },
     {
       "rank": 3,
       "id": "2612.29390",
       "title": "Prefix-Cache Thrashing: Stability Limits and Admission Control in LLM Agent Serving",
       "score": 0.784,
-      "one_liner": "揭示前缀缓存抖动阈值并给出准入控制，避免延迟爆炸",
+      "one_liner": "揭示前缀缓存抖动稳定性阈值，证明并验证准入控制可恢复命中",
       "url": "https://arxiv.org/abs/2612.29390v1"
     },
     {
@@ -36,16 +40,16 @@
       "id": "2612.28716",
       "title": "TwinCore: Native-Exact Heterogeneous CPU-GPU Serving for Memory-Constrained MoE Models",
       "score": 0.778,
-      "one_liner": "CPU冷专家与GPU Tensor Core逐位一致，保住前缀缓存",
+      "one_liner": "CPU专家与GPU逐位一致，保住前缀缓存，混合服务吞吐提升显著",
       "url": "https://arxiv.org/abs/2612.28716v1"
     },
     {
       "rank": 5,
-      "id": "2612.27681",
-      "title": "NuXS: Efficient Execution of Adaptive-Compute MoEs",
-      "score": 0.765,
-      "one_liner": "null专家实现自适应计算MoE，内核与EP跳过空路由",
-      "url": "https://arxiv.org/abs/2612.27681v1"
+      "id": "2612.28038",
+      "title": "Mark Now, Sweep Later: Scheduling Context Edits under Prefix Caching in LLM Agents",
+      "score": 0.759,
+      "one_liner": "前缀缓存下上下文编辑调度，LazySweep近最优且省成本",
+      "url": "https://arxiv.org/abs/2612.28038v1"
     }
   ]
 }
