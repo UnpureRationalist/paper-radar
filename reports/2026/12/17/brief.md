@@ -1,7 +1,7 @@
 # 2026-12-17 · 论文雷达
 
-> 候选 269 篇 · 评分 269 篇 · 重点 5 篇 · 值得关注 12 篇
-> 分类：cs.AI, cs.DC, cs.DB, cs.OS · 模型：deepseek-chat · 生成于 2026-12-19 09:47
+> 候选 263 篇 · 评分 263 篇 · 重点 5 篇 · 值得关注 12 篇
+> 分类：cs.AI, cs.DC, cs.OS · 模型：deepseek-chat · 生成于 2026-12-19 13:29
 
 ## 今日重点
 
@@ -256,7 +256,7 @@ Agent 每轮都重读完整上下文，prefix caching 让缓存命中的 token �
 | 51 | [RTLStrategist: Task-Adaptive and Revisable Workflow Strategies for Multi-Agent RTL Generation](https://arxiv.org/abs/2612.28436v1) | 0.40 | 0.60 | 0.60 | 0.40 | 0.60 | **0.49** |
 | 52 | [Paired int8 Secure Aggregation for Blockchain-Auditable BLE Federated Learning](https://arxiv.org/abs/2612.28331v1) | 0.40 | 0.60 | 0.80 | 0.40 | 0.60 | **0.49** |
 | 53 | [AutoGGO: LLM-Driven Auto Discovery of Guidance Graph for Lifelong Multi-Agent Path Finding](https://arxiv.org/abs/2612.27881v1) | 0.40 | 0.60 | 0.60 | 0.40 | 0.80 | **0.49** |
-| 54 | [AI-Powered Text-to-SQL System for Large Databases](https://arxiv.org/abs/2612.28376v1) | 0.40 | 0.40 | 0.60 | 0.40 | 0.80 | **0.48** |
+| 54 | [AI-Powered Text-to-SQL System for Large Databases](https://arxiv.org/abs/2612.28376v1) | 0.40 | 0.40 | 0.60 | 0.40 | 0.80 | **0.47** |
 | 55 | [LexBench-Web-Fetch: A Live-Web Content Acquisition Benchmark for Agent-Oriented Browsers and Web Tools](https://arxiv.org/abs/2612.28703v1) | 0.40 | 0.40 | 0.60 | 0.40 | 0.80 | **0.47** |
 | 56 | [Street to Earth: Image Geo-localization with Earth Embedding Fields](https://arxiv.org/abs/2612.28734v1) | 0.20 | 0.60 | 0.60 | 0.40 | 0.80 | **0.47** |
 | 57 | [TriLoupe: A Self-Evolving Multimodal Reasoning Agent for Hierarchical Taxonomic Identification and Discovery](https://arxiv.org/abs/2612.29210v1) | 0.40 | 0.60 | 0.40 | 0.40 | 0.60 | **0.45** |
