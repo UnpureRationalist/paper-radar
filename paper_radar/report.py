@@ -182,6 +182,10 @@ def build_brief(day: str, store: Store, cfg: Config, meta: Optional[Dict[str, An
         "worth": len(worth),
         "fulltext": int(meta.get("fulltext") or 0),
         "llm_model": meta.get("llm_model") or "heuristic",
+        "llm_calls": int(meta.get("llm_calls") or 0),
+        "llm_prompt_tokens": int(meta.get("llm_prompt_tokens") or 0),
+        "llm_completion_tokens": int(meta.get("llm_completion_tokens") or 0),
+        "llm_cache_hits": int(meta.get("llm_cache_hits") or 0),
         "generated_at": meta.get("generated_at") or "",
         "elapsed_sec": meta.get("elapsed_sec") or 0,
     }
@@ -272,6 +276,9 @@ def render_markdown(brief: Dict[str, Any]) -> str:
         f"权重：{brief['weights']}。规则分数由关键词方向、量化结果、开源代码、顶会接收、HF 社区票数等信号合成；"
         "LLM 分数为 5 维 1-5 打分。两者按配置权重混合。",
         "",
+        f"LLM 用量：{stats['llm_calls']} 次调用 · 输入 {stats['llm_prompt_tokens']} tokens · "
+        f"输出 {stats['llm_completion_tokens']} tokens · 缓存命中 {stats['llm_cache_hits']} 次。",
+        "",
         "自检：`python -m paper_radar digest --day " + brief["day"] + "` 可复现本期；"
         "`python -m paper_radar ask \"你的问题\"` 可对已索引论文做溯源问答。",
         "",
@@ -335,6 +342,10 @@ def _compact_meta(day: str, brief: Dict[str, Any]) -> Dict[str, Any]:
         "worth_count": stats.get("worth", 0),
         "fulltext": stats.get("fulltext", 0),
         "llm_model": stats.get("llm_model", "heuristic"),
+        "llm_calls": stats.get("llm_calls", 0),
+        "llm_prompt_tokens": stats.get("llm_prompt_tokens", 0),
+        "llm_completion_tokens": stats.get("llm_completion_tokens", 0),
+        "llm_cache_hits": stats.get("llm_cache_hits", 0),
         "top": top,
     }
 

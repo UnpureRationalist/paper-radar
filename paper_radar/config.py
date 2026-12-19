@@ -44,8 +44,9 @@ DEFAULTS: Dict[str, Any] = {
         },
         "systems_category_bonus": 0.03,
         "llm_blend_alpha": 0.35,
-        "llm_prefilter_top_n": 120,
+        "llm_prefilter_top_n": 60,
         "llm_batch_size": 8,
+        "llm_summary_tiers": ["focus"],
         "explain_top_n": 30,
         "tiers": {
             "focus_count": 5,
@@ -66,6 +67,7 @@ DEFAULTS: Dict[str, Any] = {
         "timeout_sec": 150,
         "max_calls_per_run": 40,
         "prompt_version": "v1",
+        "cache_enabled": True,
         "models": {"scoring": "", "summary": "", "qa": ""},
     },
     "report": {

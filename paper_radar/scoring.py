@@ -28,7 +28,7 @@ SCORING_SYSTEM = """你是一位资深的 AI 系统研究员，同时是工程�
 4. 宁可给 2 分，也不要为了礼貌给 3 分。
 
 只输出 JSON，不要输出任何解释文字。格式：
-{"scores":[{"i":1,"relevance":4,"novelty":3,"rigor":4,"impact":4,"clarity":4,"one_liner":"不超过40字的中文结论","why":"不超过80字，说明为什么值得/不值得读","risks":"不超过50字，指出可疑之处或适用边界"}]}
+{"scores":[{"i":1,"relevance":4,"novelty":3,"rigor":4,"impact":4,"clarity":4,"one_liner":"不超过40字的中文结论"}]}
 i 必须与输入编号一致，每篇论文一条，不得遗漏。"""
 
 
@@ -65,6 +65,19 @@ def _normalise_dims(raw: Dict[str, Any]) -> Dict[str, float]:
     return dims
 
 
+def _rubric_cache_key(llm: LLM, paper: Paper) -> str:
+    return llm.cache.make_key(
+        "scoring",
+        llm.model_for("scoring"),
+        llm.prompt_version,
+        SCORING_SYSTEM,
+        paper.title,
+        paper.abstract,
+        paper.categories,
+        paper.comment,
+    )
+
+
 def llm_rubric(
     cfg: Config,
     llm: LLM,
@@ -74,13 +87,27 @@ def llm_rubric(
     """Return {paper_id: {dims, one_liner, why, risks}} for the shortlist."""
     if not llm.available or not papers:
         return {}
-    top_n = int(limit or cfg.p("scoring.llm_prefilter_top_n", 120) or 120)
+    top_n = int(limit or cfg.p("scoring.llm_prefilter_top_n", 60) or 60)
     batch_size = max(1, int(cfg.p("scoring.llm_batch_size", 8) or 8))
     shortlist = papers[:top_n]
-    results: Dict[str, Dict[str, Any]] = {}
 
-    for start in range(0, len(shortlist), batch_size):
-        batch = shortlist[start : start + batch_size]
+    # Reuse previous results first; only pay for papers we have not scored yet.
+    results: Dict[str, Dict[str, Any]] = {}
+    pending: List[Paper] = []
+    for paper in shortlist:
+        cached = llm.cache.get(_rubric_cache_key(llm, paper))
+        if cached and cached.get("dims"):
+            results[paper.id] = cached
+        else:
+            pending.append(paper)
+    if not pending:
+        log("  LLM 评分全部命中缓存（%s 篇）" % len(shortlist))
+        return results
+    if results:
+        log("  LLM 评分：%s 篇中 %s 篇命中缓存，实际调用 %s 篇" % (len(shortlist), len(results), len(pending)))
+
+    for start in range(0, len(pending), batch_size):
+        batch = pending[start : start + batch_size]
         payload = [_paper_payload(i + 1, p) for i, p in enumerate(batch)]
         user = (
             "请给下面这批论文打分。输入是 JSON 数组，输出必须包含同样数量的条目，"
@@ -118,13 +145,15 @@ def llm_rubric(
             item = by_index.get(i)
             if not item:
                 continue
-            results[paper.id] = {
+            result = {
                 "dims": _normalise_dims(item),
                 "one_liner": str(item.get("one_liner") or "").strip()[:120],
                 "why": str(item.get("why") or "").strip()[:240],
                 "risks": str(item.get("risks") or "").strip()[:200],
             }
-        log(f"  LLM 评分 {min(start + batch_size, len(shortlist))}/{len(shortlist)}")
+            results[paper.id] = result
+            llm.cache.put(_rubric_cache_key(llm, paper), result)
+        log(f"  LLM 评分 {min(start + batch_size, len(pending))}/{len(pending)}")
 
     return results
 
@@ -192,7 +221,7 @@ def score_papers(
     scored.sort(key=lambda s: s.final, reverse=True)
 
     if use_llm and llm and llm.available:
-        shortlist = [s.paper for s in scored[: int(llm_top or cfg.p("scoring.llm_prefilter_top_n", 120) or 120)]]
+        shortlist = [s.paper for s in scored[: int(llm_top or cfg.p("scoring.llm_prefilter_top_n", 60) or 60)]]
         log(f"LLM 精评：候选 {len(shortlist)} 篇，模型 {llm.model_for('scoring')}")
         rubric = llm_rubric(cfg, llm, shortlist, limit=llm_top)
         alpha = float(cfg.p("scoring.llm_blend_alpha", 0.35) or 0.35)

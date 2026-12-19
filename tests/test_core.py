@@ -9,11 +9,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from paper_radar.config import Config
 from paper_radar.features import Features, Lexicon, compute_features, detect_venue, extract_code_url
+from paper_radar.llm_cache import LLMCache
 from paper_radar.models import Paper, Score
 from paper_radar.qa import base_terms
 from paper_radar.report import mini_md
-from paper_radar.scoring import Scored, assign_tiers
+from paper_radar.scoring import Scored, assign_tiers, llm_rubric
 from paper_radar.store import Store
+from paper_radar.summarize import summarize_papers
 from paper_radar.utils import chunk_text, resolve_day
 
 
@@ -132,6 +134,74 @@ class StoreTests(unittest.TestCase):
             counts = store.feedback_counts()["2612.00001"]
             self.assertEqual(counts, {"up": 1, "down": 1})
             store.close()
+
+
+class FakeLLM:
+    def __init__(self, cache):
+        self.available = True
+        self.cache = cache
+        self.prompt_version = "test"
+        self.calls = 0
+
+    def model_for(self, role):
+        return "fake-model"
+
+    def chat(self, messages, role="scoring", max_tokens=None, json_mode=False):
+        self.calls += 1
+        return "### 要解决的问题\nfake summary"
+
+    def chat_json(self, messages, role="scoring", max_tokens=None):
+        self.calls += 1
+        return {
+            "scores": [
+                {
+                    "i": 1,
+                    "relevance": 4,
+                    "novelty": 3,
+                    "rigor": 4,
+                    "impact": 4,
+                    "clarity": 4,
+                    "one_liner": "fake",
+                }
+            ]
+        }
+
+
+class LLMCacheTests(unittest.TestCase):
+    def test_cache_roundtrip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = LLMCache(Path(tmp) / "llm")
+            key = cache.make_key("scoring", "p1", {"x": 1})
+            self.assertIsNone(cache.get(key))
+            cache.put(key, {"dims": {"relevance": 4}, "one_liner": "x"})
+            self.assertEqual(cache.get(key)["one_liner"], "x")
+            self.assertEqual(cache.hits, 1)
+            self.assertEqual(cache.misses, 1)
+
+    def test_scoring_uses_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Config.load()
+            cache = LLMCache(Path(tmp) / "llm")
+            llm = FakeLLM(cache)
+            papers = [make_paper()]
+            first = llm_rubric(cfg, llm, papers, limit=1)
+            second = llm_rubric(cfg, llm, papers, limit=1)
+            self.assertEqual(llm.calls, 1)
+            self.assertEqual(first, second)
+
+    def test_only_selected_tiers_get_llm_summaries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Config.load()
+            cache = LLMCache(Path(tmp) / "llm")
+            llm = FakeLLM(cache)
+            p1 = make_paper(pid="2612.00001")
+            p2 = make_paper(pid="2612.00002", title="second paper")
+            out = summarize_papers(
+                cfg, llm, [p1, p2], {}, {}, {}, use_llm=True, llm_ids={p1.id}
+            )
+            self.assertEqual(llm.calls, 1)
+            self.assertIn(p1.id, out)
+            self.assertIn(p2.id, out)
 
 
 class SiteTests(unittest.TestCase):

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
 from .config import Config
 from .features import METRIC_RE, Features
@@ -94,7 +94,17 @@ def _llm_summary(
     fulltext: Optional[Dict[str, Any]],
     deep: bool = False,
 ) -> str:
-    excerpt = fulltext_excerpt(fulltext, max_chars=14000 if deep else 9000)
+    excerpt = fulltext_excerpt(fulltext, max_chars=14000 if deep else 7000)
+    system = READING_SYSTEM if deep else SUMMARY_SYSTEM
+    cache_key = llm.cache.make_key(
+        "summary", "deep" if deep else "daily",
+        llm.model_for("summary"), llm.prompt_version, system,
+        paper.title, paper.abstract, paper.categories, paper.comment, excerpt,
+    )
+    cached = llm.cache.get(cache_key)
+    if cached and cached.get("content"):
+        return str(cached["content"])
+
     body = (
         f"标题：{paper.title}\n"
         f"arXiv ID：{paper.id}\n"
@@ -110,13 +120,15 @@ def _llm_summary(
 
     content = llm.chat(
         [
-            {"role": "system", "content": READING_SYSTEM if deep else SUMMARY_SYSTEM},
+            {"role": "system", "content": system},
             {"role": "user", "content": body},
         ],
         role="summary",
         max_tokens=1800 if deep else 1200,
     )
-    return content.strip()
+    content = content.strip()
+    llm.cache.put(cache_key, {"content": content})
+    return content
 
 
 def _split_sentences(text: str) -> List[str]:
@@ -177,10 +189,12 @@ def summarize_papers(
     features: Dict[str, Features],
     fulltexts: Dict[str, Dict[str, Any]],
     use_llm: bool = True,
+    llm_ids: Optional[Set[str]] = None,
 ) -> Dict[str, str]:
     out: Dict[str, str] = {}
     for idx, paper in enumerate(papers, start=1):
-        if use_llm and llm and llm.available:
+        allowed = llm_ids is None or paper.id in llm_ids
+        if use_llm and llm and llm.available and allowed:
             try:
                 out[paper.id] = _llm_summary(cfg, llm, paper, fulltexts.get(paper.id))
                 log(f"  摘要 {idx}/{len(papers)}：{paper.short_id}")

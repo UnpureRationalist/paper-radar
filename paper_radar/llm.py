@@ -13,6 +13,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional
 
 from .config import Config
+from .llm_cache import LLMCache
 from .utils import log
 
 USER_AGENT = "paper-radar/0.1"
@@ -86,6 +87,10 @@ class LLM:
         self.completion_tokens = 0
         self.last_error = ""
         self.prompt_version = str(cfg.p("llm.prompt_version", "v1") or "v1")
+        self.cache = LLMCache(
+            cfg.cache_dir / "llm",
+            enabled=bool(cfg.p("llm.cache_enabled", True)),
+        )
 
     # ------------------------------------------------------------------
     @property

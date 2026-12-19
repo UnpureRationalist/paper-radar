@@ -314,8 +314,9 @@ scoring:
 
   systems_category_bonus: 0.03       # cs.DC / cs.OS / cs.DB 的额外加成
   llm_blend_alpha: 0.35              # final = alpha*启发式 + (1-alpha)*LLM
-  llm_prefilter_top_n: 120           # 只把启发式前 N 篇送 LLM 精评
+  llm_prefilter_top_n: 60            # 只把启发式前 N 篇送 LLM 打分；想更省改成 30~40
   llm_batch_size: 8
+  llm_summary_tiers: [focus]         # 哪些层级用 LLM 写完整卡片；worth 用评分时的一句话 + 规则摘要
   explain_top_n: 30
 
   tiers:
@@ -369,6 +370,7 @@ llm:
   timeout_sec: 150
   max_calls_per_run: 40
   prompt_version: "v1"
+  cache_enabled: true                # 相同论文+相同 prompt 复用结果，重跑不花 token
   # 可选：为不同任务指定不同模型（留空则用上面的 model）
   models:
     scoring: ""

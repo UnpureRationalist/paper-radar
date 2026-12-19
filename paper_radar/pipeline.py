@@ -90,6 +90,8 @@ def run_digest(
         indexed = _index(store, papers, fulltexts)
         log(f"索引：{indexed} 篇论文的摘要/全文片段")
 
+        summary_tiers = set(cfg.p("scoring.llm_summary_tiers", ["focus"]) or ["focus"])
+        llm_summary_ids = {item.paper.id for item in scored if item.score.tier in summary_tiers}
         summaries = summarize_papers(
             cfg,
             llm,
@@ -98,6 +100,7 @@ def run_digest(
             {item.paper.id: item.features for item in scored},
             fulltexts,
             use_llm=bool(llm),
+            llm_ids=llm_summary_ids,
         )
         for paper_id, content in summaries.items():
             store.save_summary(paper_id, content, model=(llm.model_for("summary") if llm else "extractive"))
@@ -114,10 +117,17 @@ def run_digest(
                 "llm_calls": llm.calls if llm else 0,
                 "llm_prompt_tokens": llm.prompt_tokens if llm else 0,
                 "llm_completion_tokens": llm.completion_tokens if llm else 0,
+                "llm_cache_hits": llm.cache.hits if llm else 0,
+                "llm_cache_misses": llm.cache.misses if llm else 0,
                 "elapsed_sec": round(elapsed, 1),
                 "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
             }
         )
+        if llm:
+            log(
+                "LLM：%s 次调用，输入 %s / 输出 %s tokens，缓存命中 %s"
+                % (llm.calls, llm.prompt_tokens, llm.completion_tokens, llm.cache.hits)
+            )
         paths = write_report(day, store, cfg, meta)
         brief = build_brief(day, store, cfg, meta)
         store.finish_run(day, "ok", meta)
