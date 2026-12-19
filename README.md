@@ -191,9 +191,9 @@ Linux / macOS（crontab）：
 
 仓库：[UnpureRationalist/paper-radar](https://github.com/UnpureRationalist/paper-radar)
 
-- 站点：<https://arcsin2.cloud/paper-radar/>（用户站点绑了自定义域名后，项目站点自动挂在其下）
-- 旧地址：<https://unpurerationalist.github.io/paper-radar/>
+- 站点（已上线）：<https://unpurerationalist.github.io/paper-radar/>
 - 首页 `index.html` 列出所有日期与当日 Top 3；`latest.html` 跳转到最新一期；每期日报在 `reports/<日期>/brief.html`
+- 自定义域名：`arcsin2.cloud` 目前解析到 Cloudflare 上的独立站点，`https://arcsin2.cloud/paper-radar/` 还没有接入。要接入两种做法：① 在 Cloudflare/服务器上把 `/paper-radar/*` 重定向或反代到上面的 Pages 地址；② 把 `arcsin2.cloud` 绑定为该站点的自定义域名（当前用户站点的 Pages 配置里 `cname` 为空，说明域名目前不在 GitHub Pages 上）。
 
 工作流：[`.github/workflows/daily.yml`](.github/workflows/daily.yml)
 
