@@ -1,0 +1,384 @@
+# ============================================================
+# Paper Radar · 论文雷达  配置文件
+# 你只需要改 3 个地方：sources.arxiv.categories / interests.topics / llm
+# ============================================================
+
+product:
+  name: "Paper Radar · 论文雷达"
+  tagline: "每天 5 分钟，只看与你的系统方向真正相关的论文"
+  language: zh
+
+# ------------------------- 数据源 -------------------------
+sources:
+  arxiv:
+    # 你的主战场：AI / 分布式系统 / 数据库 / 操作系统
+    categories:
+      - cs.AI
+      - cs.DC
+      - cs.DB
+      - cs.OS
+    lookback_days: 1        # 1 = 只取当天提交；2 = 连前一天一起（防漏）
+    max_backfill_days: 5    # 当天没有公告数据（周末/时区）时，最多往前回退几天
+    max_results: 1500
+    page_size: 200
+    request_interval_sec: 3.2   # arXiv API 礼仪：至少 3 秒一次
+
+  hf_daily:
+    # Hugging Face Daily Papers：社区投票，最便宜的"外部信号"
+    enabled: true
+    lookback_days: 3        # 用 T+3 的票数，避免刚发布 0 票
+
+  fulltext:
+    enabled: true
+    # 只给"重点 + 值得关注"抓全文，控制成本与请求量
+    max_papers: 18
+    max_chars: 60000
+    sources: [arxiv_html, ar5iv]   # 依次尝试
+
+# ------------------------- 兴趣画像 -------------------------
+# weight: 0~1，表示这个方向对你有多重要
+# keywords: 英文小写；单词按词边界匹配，带空格/连字符的按子串匹配
+interests:
+  topics:
+    llm_training_systems:
+      label: "LLM 训练系统"
+      weight: 1.00
+      keywords:
+        - distributed training
+        - data parallel
+        - tensor parallel
+        - pipeline parallel
+        - sequence parallel
+        - context parallel
+        - expert parallel
+        - model parallel
+        - zero
+        - zero-3
+        - fsdp
+        - deepspeed
+        - megatron
+        - mixed precision
+        - bf16
+        - fp8 training
+        - gradient checkpointing
+        - activation recomputation
+        - communication overlap
+        - collective communication
+        - all-reduce
+        - all-to-all
+        - all-gather
+        - reduce-scatter
+        - nccl
+        - rdma
+        - infiniband
+        - nvlink
+        - cluster
+        - job scheduling
+        - gang scheduling
+        - elastic training
+        - fault tolerance
+        - checkpoint
+        - straggler
+        - gpu utilization
+        - mfu
+        - training throughput
+        - large-scale training
+        - pre-training
+        - post-training
+        - pretraining
+
+    llm_inference_serving:
+      label: "LLM 推理与服务"
+      weight: 1.00
+      keywords:
+        - inference
+        - serving
+        - llm serving
+        - kv cache
+        - pagedattention
+        - paged attention
+        - prefix caching
+        - continuous batching
+        - speculative decoding
+        - speculative sampling
+        - prefill
+        - decode phase
+        - disaggregation
+        - disaggregated
+        - request scheduling
+        - slo
+        - tail latency
+        - time-to-first-token
+        - ttft
+        - autoscaling
+        - request routing
+        - model routing
+        - quantization
+        - int4
+        - int8
+        - fp8
+        - awq
+        - gptq
+        - smoothquant
+        - kv cache compression
+        - context caching
+        - distillation
+        - pruning
+        - model compression
+        - vllm
+        - sglang
+        - tensorrt
+        - inference engine
+        - batch size
+        - throughput
+        - serving system
+
+    kernels_compilers_hardware:
+      label: "内核 / 编译 / 硬件"
+      weight: 0.95
+      keywords:
+        - cuda
+        - triton
+        - gpu kernel
+        - kernel fusion
+        - flashattention
+        - flash attention
+        - gemm
+        - matrix multiplication
+        - memory hierarchy
+        - shared memory
+        - tensor core
+        - warp
+        - ptx
+        - cutlass
+        - hbm
+        - memory bandwidth
+        - roofline
+        - compiler
+        - mlir
+        - tvm
+        - code generation
+        - kernel generation
+        - operator fusion
+        - h100
+        - a100
+        - blackwell
+        - gpu architecture
+        - accelerator
+        - asic
+        - systolic
+
+    novel_architectures:
+      label: "新模型结构 / 新算法"
+      weight: 0.95
+      keywords:
+        - transformer alternative
+        - architecture
+        - mamba
+        - state space model
+        - ssm
+        - linear attention
+        - sparse attention
+        - sliding window attention
+        - mixture of experts
+        - mixture-of-experts
+        - moe
+        - long context
+        - ring attention
+        - diffusion language model
+        - diffusion llm
+        - hybrid architecture
+        - recurrent
+        - rwkv
+        - hyper-connections
+        - normalization
+        - residual connection
+        - positional encoding
+        - tokenizer
+        - embedding
+        - scaling law
+        - depth recurrence
+        - latent reasoning
+        - parallel decoding
+
+    reasoning_rl_test_time:
+      label: "推理 / RL / 测试时计算"
+      weight: 0.80
+      keywords:
+        - reinforcement learning
+        - rlhf
+        - rlvr
+        - grpo
+        - ppo
+        - dpo
+        - reward model
+        - process reward
+        - test-time compute
+        - test time scaling
+        - inference-time scaling
+        - chain-of-thought
+        - chain of thought
+        - reasoning
+        - verifier
+        - self-consistency
+        - search
+        - monte carlo tree search
+        - mcts
+        - self-improvement
+        - synthetic data
+
+    data_storage_systems:
+      label: "数据 / 存储 / 系统"
+      weight: 0.75
+      keywords:
+        - data pipeline
+        - data loading
+        - dataset
+        - data preprocessing
+        - deduplication
+        - storage
+        - file system
+        - object store
+        - object storage
+        - vector database
+        - vector index
+        - index structure
+        - lakehouse
+        - parquet
+        - i/o
+        - io scheduling
+        - caching
+        - memory management
+        - numa
+        - operating system
+        - container
+        - kubernetes
+        - serverless
+        - virtualization
+        - page cache
+        - disaggregated memory
+        - cxl
+
+    efficiency_eval:
+      label: "效率 / 评测 / 成本"
+      weight: 0.60
+      keywords:
+        - benchmark suite
+        - evaluation methodology
+        - cost model
+        - total cost of ownership
+        - energy efficiency
+        - energy consumption
+        - carbon
+        - profiling
+        - kernel-level profiling
+        - trace-driven
+        - workload characterization
+        - performance model
+        - analytical model
+        - throughput-latency tradeoff
+        - utilization
+
+    agents_tools:
+      label: "Agent / 工具调用"
+      weight: 0.50
+      keywords:
+        - agent
+        - tool use
+        - function calling
+        - multi-agent
+        - orchestration
+        - workflow
+        - memory
+        - rag
+        - retrieval-augmented
+        - context engineering
+
+  # 命中这些词的论文会被降权（不是硬过滤）
+  negative_keywords:
+    - call for papers
+    - erratum
+    - corrigendum
+    - workshop proposal
+    - book review
+
+# ------------------------- 打分 -------------------------
+scoring:
+  # 五个维度的权重（启发式与 LLM 共用，保证可解释）
+  weights:
+    relevance: 0.38
+    novelty: 0.16
+    rigor: 0.16
+    impact: 0.18
+    clarity: 0.12
+
+  systems_category_bonus: 0.03       # cs.DC / cs.OS / cs.DB 的额外加成
+  llm_blend_alpha: 0.35              # final = alpha*启发式 + (1-alpha)*LLM
+  llm_prefilter_top_n: 120           # 只把启发式前 N 篇送 LLM 精评
+  llm_batch_size: 8
+  explain_top_n: 30
+
+  tiers:
+    focus_count: 5                   # 今日重点最多几篇
+    worth_count: 12                  # 值得关注最多几篇
+    min_focus_score: 0.52
+    min_worth_score: 0.38
+
+  # 顶会/顶刊（命中即认为"已被接收"）
+  venues:
+    - NeurIPS
+    - ICLR
+    - ICML
+    - CVPR
+    - ICCV
+    - ECCV
+    - ACL
+    - EMNLP
+    - NAACL
+    - AAAI
+    - IJCAI
+    - KDD
+    - OSDI
+    - SOSP
+    - ASPLOS
+    - NSDI
+    - SIGMOD
+    - VLDB
+    - ICDE
+    - MLSys
+    - ATC
+    - EuroSys
+    - ISCA
+    - MICRO
+    - SC
+    - HPDC
+    - HPCA
+    - PPoPP
+
+# ------------------------- LLM -------------------------
+# 任何 OpenAI 兼容接口都能用：DeepSeek / Qwen / OpenAI / 本地 vLLM
+# 没配 key 时整个系统仍可运行（启发式排序 + 抽取式摘要）
+llm:
+  enabled: true
+  provider: deepseek
+  base_url: "https://api.deepseek.com"
+  model: "deepseek-chat"
+  api_key_env: "DEEPSEEK_API_KEY"
+  temperature: 0.2
+  max_tokens: 2600
+  timeout_sec: 150
+  max_calls_per_run: 40
+  prompt_version: "v1"
+  # 可选：为不同任务指定不同模型（留空则用上面的 model）
+  models:
+    scoring: ""
+    summary: ""
+    qa: ""
+
+# ------------------------- 输出 -------------------------
+report:
+  dir: "reports"
+  data_dir: "data"
+  top_table_rows: 60
+  open_after: false
+  keep_days: 90

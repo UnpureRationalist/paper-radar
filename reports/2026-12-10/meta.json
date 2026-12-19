@@ -1,0 +1,51 @@
+{
+  "day": "2026-12-10",
+  "generated_at": "2026-12-19 15:43",
+  "candidates": 248,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "heuristic",
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.16214",
+      "title": "FleetRSI: Scaling Recursive Self-Improvement for LLM Serving via Agent-GPU Disaggregation",
+      "score": 0.685,
+      "one_liner": "Recursive self-improvement (RSI) enables LLM agents to automatically o…",
+      "url": "https://arxiv.org/abs/2612.16214v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.16993",
+      "title": "From Vibe-Coding to Verified-Coding: A Case Study in Human-Architected, AI-Assisted, Human-Audited Verification of MoE-Inference Support in nano-vLLM",
+      "score": 0.667,
+      "one_liner": "AI4Code models have made \"vibe-coding\" routine, yet the correctness of…",
+      "url": "https://arxiv.org/abs/2612.16993v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.16088",
+      "title": "Alcor: CPU-Assisted Hot-Expert Load Balancing for Distributed MoE Inference",
+      "score": 0.652,
+      "one_liner": "Mixture-of-Experts (MoE) inference under expert parallelism (EP) suffe…",
+      "url": "https://arxiv.org/abs/2612.16088v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.16928",
+      "title": "Dual-Column Tensor Parallelism for MoE Inference",
+      "score": 0.644,
+      "one_liner": "Mixture-of-experts (MoE) layers account for a substantial fraction of…",
+      "url": "https://arxiv.org/abs/2612.16928v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.16414",
+      "title": "FuseFlow: Mega Kernel system for General and Efficient Computation and Communication Overlapping",
+      "score": 0.623,
+      "one_liner": "Tensor parallelism (TP) is widely adopted in large language model (LLM…",
+      "url": "https://arxiv.org/abs/2612.16414v1"
+    }
+  ]
+}

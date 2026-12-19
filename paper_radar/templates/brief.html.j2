@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ day }} · {{ product }}</title>
+<style>
+  :root{
+    --bg:#f5f3ee;
+    --card:#ffffff;
+    --ink:#1b1c1f;
+    --ink-2:#3f4147;
+    --muted:#78756c;
+    --line:#e4dfd3;
+    --accent:#b45309;
+    --accent-soft:#fdf3e3;
+    --teal:#0f766e;
+    --shadow:0 1px 2px rgba(27,28,31,.04),0 8px 24px rgba(27,28,31,.05);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.7;font-size:15.5px;
+  }
+  a{color:var(--teal);text-decoration:none;border-bottom:1px solid rgba(15,118,110,.25)}
+  a:hover{color:var(--accent);border-bottom-color:rgba(180,83,9,.35)}
+  .page{max-width:960px;margin:0 auto;padding:48px 22px 80px}
+
+  /* hero */
+  .hero{padding:18px 0 30px;border-bottom:1px solid var(--line);margin-bottom:36px}
+  .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:650}
+  .hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:10px}
+  h1{font-size:44px;line-height:1.1;margin:0;letter-spacing:-.02em;font-weight:750}
+  .tagline{color:var(--muted);margin:10px 0 0;font-size:15px}
+  .stats{display:flex;gap:22px;flex-wrap:wrap}
+  .stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--muted);letter-spacing:.04em}
+  .stat b.hl{color:var(--accent)}
+
+  h2.section{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+    margin:44px 0 16px;font-weight:700;display:flex;align-items:center;gap:12px}
+  h2.section::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* focus cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:26px 28px 24px 70px;margin-bottom:18px;position:relative}
+  .card .rank{position:absolute;left:-1px;top:-1px;width:46px;height:46px;border-radius:16px 0 16px 0;
+    background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-weight:750;font-size:18px;font-variant-numeric:tabular-nums}
+  .card h3{margin:0 0 6px;font-size:21px;line-height:1.42;font-weight:700;letter-spacing:-.01em}
+  .card h3 a{color:var(--ink);border-bottom:none}
+  .card h3 a:hover{color:var(--accent)}
+  .meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+  .meta .dot{opacity:.45}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;background:#f2efe7;color:var(--ink-2);font-size:11.5px}
+  .pill.code{background:#ecfdf5;color:#047857}
+  .pill.venue{background:#eef2ff;color:#3730a3}
+
+  .scoreline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+  .final{font-size:30px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+  .final small{font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
+  .subscore{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .dims{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 20px}
+  .dim .dim-top{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px}
+  .dim .dim-top b{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
+  .bar{height:5px;border-radius:3px;background:#eee9dd;overflow:hidden}
+  .bar span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#d97706,#0f766e)}
+
+  .oneline{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+    padding:10px 14px;margin:0 0 18px;font-size:15px;color:#5b3a12}
+
+  .summary{font-size:15px;color:var(--ink-2)}
+  .summary h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    margin:18px 0 6px;font-weight:700}
+  .summary p{margin:8px 0}
+  .summary ul{margin:8px 0;padding-left:20px}
+  .summary li{margin:3px 0}
+  .summary blockquote{margin:10px 0;padding:8px 14px;border-left:2px solid var(--line);color:var(--muted)}
+  .summary code{background:#f4f1e9;padding:1px 5px;border-radius:4px;font-size:.9em}
+
+  .reasons{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);
+    font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+  .reasons span{background:#f7f5ef;border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+
+  .foot{margin-top:14px;font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+
+  /* worth list */
+  .worth{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .worth-item{display:flex;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);align-items:baseline}
+  .worth-item:last-child{border-bottom:none}
+  .worth-item .w-rank{font-size:12px;color:var(--muted);width:22px;flex:none;font-variant-numeric:tabular-nums}
+  .worth-item .w-score{font-size:13px;font-weight:700;color:var(--accent);flex:none;width:42px;font-variant-numeric:tabular-nums}
+  .worth-item .w-main{flex:1;min-width:0}
+  .worth-item .w-title{font-size:15px;font-weight:600;line-height:1.45}
+  .worth-item .w-title a{color:var(--ink);border-bottom:none}
+  .worth-item .w-title a:hover{color:var(--accent)}
+  .worth-item .w-note{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .worth-item .w-cats{font-size:11px;color:var(--muted);flex:none}
+
+  /* table */
+  details.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 20px}
+  details.table-wrap summary{cursor:pointer;padding:16px 0;font-weight:600;font-size:14px;color:var(--ink-2)}
+  details.table-wrap summary::marker{color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 18px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    position:sticky;top:0;background:var(--card);white-space:nowrap}
+  td.num{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink-2);white-space:nowrap}
+  .star{color:var(--accent);font-weight:700;margin-left:1px}
+  td.title a{color:var(--ink);border-bottom:none}
+  td.title a:hover{color:var(--accent)}
+  tr.focus-row td{background:#fffbf2}
+  .tier{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:#d6d1c4}
+  .tier.focus{background:var(--accent)}
+  .tier.worth{background:var(--teal)}
+
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  footer p{margin:6px 0}
+  .method{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+  .method span{background:#efede6;border-radius:6px;padding:2px 8px}
+
+  @media (max-width:640px){
+    .page{padding:28px 16px 60px}
+    h1{font-size:32px}
+    .card{padding:22px 18px 20px 58px}
+    .card .rank{width:38px;height:38px;font-size:15px;border-radius:14px 0 14px 0}
+    .dims{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .hero-row{align-items:flex-start}
+    .stats{gap:16px}
+    .worth-item .w-cats{display:none}
+  }
+  @media print{
+    body{background:#fff}
+    .card,.worth,details.table-wrap{box-shadow:none;break-inside:avoid}
+    details.table-wrap{display:block}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="kicker">{{ product }}</div>
+    <div class="hero-row">
+      <h1>{{ day }}</h1>
+      <div class="stats">
+        <div class="stat"><b>{{ stats.candidates }}</b><span>候选论文</span></div>
+        <div class="stat"><b>{{ stats.scored }}</b><span>进入评分</span></div>
+        <div class="stat"><b class="hl">{{ stats.focus }}</b><span>今日重点</span></div>
+        <div class="stat"><b>{{ stats.worth }}</b><span>值得关注</span></div>
+      </div>
+    </div>
+    <p class="tagline">{{ tagline }} · 覆盖 {{ categories|join(' / ') }} · 生成于 {{ stats.generated_at }}</p>
+  </header>
+
+  <h2 class="section">今日重点</h2>
+
+  {% for item in focus %}
+  {% set p = item.paper %}{% set s = item.score %}
+  <article class="card">
+    <div class="rank">{{ item.rank }}</div>
+    <h3><a href="{{ p.abs_url }}" target="_blank" rel="noopener">{{ p.title }}</a></h3>
+    <div class="meta">
+      <span>{{ p.author_line }}</span>
+      <span class="dot">·</span>
+      <span>{{ p.primary_category }}</span>
+      {% if p.venue %}<span class="pill venue">{{ p.venue }}</span>{% endif %}
+      {% if p.code_url %}<span class="pill code">Code</span>{% endif %}
+      <span class="dot">·</span>
+      <a href="{{ p.abs_url }}" target="_blank" rel="noopener">arXiv:{{ p.id }}</a>
+    </div>
+
+    <div class="scoreline">
+      <div class="final">{{ '%.2f'|format(s.final) }}<small>/1.00</small></div>
+      <div class="subscore">
+        规则 {{ '%.2f'|format(s.heuristic) }}{% if s.llm is not none %} · LLM {{ '%.2f'|format(s.llm) }}{% endif %}
+      </div>
+    </div>
+
+    <div class="dims">
+      {% for d in item.dims %}
+      <div class="dim">
+        <div class="dim-top"><span>{{ d.label }}</span><b>{{ '%.2f'|format(d.value) }}</b></div>
+        <div class="bar"><span style="width:{{ d.pct }}%"></span></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if s.one_liner %}<div class="oneline">{{ s.one_liner }}</div>{% endif %}
+
+    <div class="summary">{{ item.summary_html|safe }}</div>
+
+    {% if item.reasons %}
+    <div class="reasons">
+      {% for r in item.reasons[:6] %}<span>{{ r }}</span>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="foot">
+      <a href="{{ p.abs_url }}" target="_blank" rel="noopener">摘要页</a>
+      <a href="{{ p.pdf_url }}" target="_blank" rel="noopener">PDF</a>
+      {% if p.code_url %}<a href="{{ p.code_url }}" target="_blank" rel="noopener">代码</a>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+
+  {% if worth %}
+  <h2 class="section">也值得关注</h2>
+  <div class="worth">
+    {% for item in worth %}
+    {% set p = item.paper %}{% set s = item.score %}
+    <div class="worth-item">
+      <div class="w-rank">{{ item.rank }}</div>
+      <div class="w-score">{{ '%.2f'|format(s.final) }}</div>
+      <div class="w-main">
+        <div class="w-title"><a href="{{ p.abs_url }}" target="_blank" rel="noopener">{{ p.title }}</a></div>
+        {% if s.one_liner %}<div class="w-note">{{ s.one_liner }}</div>{% endif %}
+      </div>
+      <div class="w-cats">{{ p.primary_category }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h2 class="section">评分明细</h2>
+  <details class="table-wrap">
+    <summary>展开 {{ table|length }} 篇候选论文的逐维分数与入选层级</summary>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>论文</th><th>相关性</th><th>新颖性</th><th>严谨性</th><th>影响力</th><th>清晰度</th><th>综合</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in table %}
+        <tr class="{{ 'focus-row' if row.tier == 'focus' else '' }}">
+          <td class="num">{{ row.rank }}</td>
+          <td class="title">
+            <span class="tier {{ row.tier }}"></span>
+            <a href="{{ row.url }}" target="_blank" rel="noopener">{{ row.title }}</a>
+          </td>
+          {% for d in row.dims %}<td class="num">{{ '%.2f'|format(d.value) }}</td>{% endfor %}
+          <td class="num"><b>{{ '%.2f'|format(row.final) }}</b>{% if row.llm %}<span class="star">*</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+
+  <footer>
+    <p><b>评分怎么来的</b>：规则层综合方向关键词、量化结果、开源代码、顶会接收、HF 社区票数等信号；LLM 层对入围论文做 5 维 1-5 分精评，按权重与规则分混合。分数只是筛选工具，不是论文价值的判决。</p>
+    <p>权重：{% for k, v in weights.items() %}<span class="method">{{ k }} {{ v }}</span>{% endfor %}</p>
+    <p>本期候选 {{ stats.candidates }} 篇，其中 {{ stats.scored }} 篇完成评分、{{ stats.fulltext }} 篇取到全文。模型：{{ stats.llm_model }}。带 <span class="star">*</span> 的分数包含 LLM 精评。</p>
+    <p>复现：<code>python -m paper_radar digest --day {{ day }}</code> · 追问：<code>python -m paper_radar ask "你的问题"</code></p>
+  </footer>
+
+</div>
+</body>
+</html>

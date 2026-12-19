@@ -1,0 +1,155 @@
+"""End-to-end daily pipeline: fetch -> score -> index -> summarize -> report."""
+from __future__ import annotations
+
+import time
+from datetime import datetime
+from typing import Any, Dict, List, Optional
+
+from .config import Config
+from .fetch_arxiv import fetch_latest
+from .fetch_hf import fetch_signals
+from .fulltext import build_chunks, fetch_for_papers
+from .llm import build_client
+from .models import Paper, Score
+from .report import build_brief, write_report
+from .scoring import Scored, score_papers
+from .store import Store
+from .summarize import summarize_papers
+from .utils import log, now_iso
+
+
+def _index(store: Store, papers: List[Paper], fulltexts: Dict[str, Dict[str, Any]], limit: int = 240) -> int:
+    count = 0
+    for paper in papers[:limit]:
+        chunks = []
+        if paper.abstract:
+            chunks.append({"section": "Abstract", "text": paper.abstract})
+        fulltext = fulltexts.get(paper.id)
+        if fulltext:
+            chunks.extend(build_chunks(fulltext))
+        if chunks:
+            store.save_chunks(paper.id, chunks)
+            count += 1
+    return count
+
+
+def run_digest(
+    cfg: Config,
+    day: str,
+    offline: bool = False,
+    use_llm: bool = True,
+    with_fulltext: bool = True,
+    force: bool = False,
+    llm_top: Optional[int] = None,
+) -> Dict[str, Any]:
+    started = time.time()
+    store = Store(cfg.db_path)
+    requested_day = day
+    meta: Dict[str, Any] = {
+        "started_at": now_iso(),
+        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "config": str(cfg.path) if cfg.path else "",
+        "requested_day": requested_day,
+    }
+    store.start_run(day, meta)
+
+    try:
+        day, papers = fetch_latest(cfg, day, offline=offline, force=force)
+        if day != requested_day:
+            meta["effective_day"] = day
+            store.finish_run(requested_day, "superseded", meta)
+            store.start_run(day, meta)
+        if not papers:
+            raise RuntimeError("没有抓到论文：检查网络 / 日期 / categories，或先用 --offline 复用缓存")
+
+        signals = fetch_signals(cfg, day, offline=offline, force=force)
+        store.upsert_papers(papers)
+        log(f"入库：{len(papers)} 篇，社区信号 {len(signals)} 条")
+
+        llm = build_client(cfg) if use_llm else None
+        if llm is not None and not llm.available:
+            log(f"LLM 未启用：{llm.reason_unavailable()}（本次仅用规则排序）")
+            llm = None
+
+        scored: List[Scored] = score_papers(
+            cfg, papers, signals, llm=llm, use_llm=bool(llm), llm_top=llm_top
+        )
+        for item in scored:
+            item.score.day = day
+        store.save_scores(day, scored)
+
+        focus_worth = [item.paper for item in scored if item.score.tier in ("focus", "worth")]
+        fulltexts: Dict[str, Dict[str, Any]] = {}
+        if with_fulltext and cfg.p("sources.fulltext.enabled", True):
+            fulltexts = fetch_for_papers(cfg, focus_worth, offline=offline)
+
+        indexed = _index(store, papers, fulltexts)
+        log(f"索引：{indexed} 篇论文的摘要/全文片段")
+
+        summaries = summarize_papers(
+            cfg,
+            llm,
+            focus_worth,
+            {item.paper.id: item.score for item in scored},
+            {item.paper.id: item.features for item in scored},
+            fulltexts,
+            use_llm=bool(llm),
+        )
+        for paper_id, content in summaries.items():
+            store.save_summary(paper_id, content, model=(llm.model_for("summary") if llm else "extractive"))
+
+        elapsed = time.time() - started
+        meta.update(
+            {
+                "candidates": len(papers),
+                "scored": len(scored),
+                "fulltext": len(fulltexts),
+                "indexed": indexed,
+                "llm_used": bool(llm),
+                "llm_model": llm.model_for("scoring") if llm else "heuristic",
+                "llm_calls": llm.calls if llm else 0,
+                "llm_prompt_tokens": llm.prompt_tokens if llm else 0,
+                "llm_completion_tokens": llm.completion_tokens if llm else 0,
+                "elapsed_sec": round(elapsed, 1),
+                "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            }
+        )
+        paths = write_report(day, store, cfg, meta)
+        brief = build_brief(day, store, cfg, meta)
+        store.finish_run(day, "ok", meta)
+
+        return {
+            "day": day,
+            "paths": {k: str(v) for k, v in paths.items()},
+            "meta": meta,
+            "focus": [
+                {
+                    "rank": item["rank"],
+                    "id": item["paper"]["id"],
+                    "title": item["paper"]["title"],
+                    "score": item["score"]["final"],
+                    "one_liner": item["score"]["one_liner"],
+                    "url": item["paper"]["abs_url"],
+                }
+                for item in brief["focus"]
+            ],
+            "worth": [
+                {
+                    "rank": item["rank"],
+                    "id": item["paper"]["id"],
+                    "title": item["paper"]["title"],
+                    "score": item["score"]["final"],
+                }
+                for item in brief["worth"]
+            ],
+        }
+    except Exception as exc:  # noqa: BLE001
+        meta["error"] = str(exc)
+        store.finish_run(day, "error", meta)
+        store.close()
+        raise
+    finally:
+        try:
+            store.close()
+        except Exception:  # noqa: BLE001
+            pass

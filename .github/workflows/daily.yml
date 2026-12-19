@@ -1,0 +1,81 @@
+name: Daily Paper Radar
+
+on:
+  schedule:
+    # 08:30 Asia/Shanghai (UTC+8) every day
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/daily.yml"
+      - "paper_radar/**"
+      - "config.yaml"
+      - "requirements.txt"
+      - "scripts/**"
+
+# GITHUB_TOKEN needs: write repo (commit reports back), deploy Pages
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # 没配 DEEPSEEK_API_KEY 时会自动降级为「规则排序 + 抽取式摘要」，不会失败
+      - name: Run digest
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: python -m paper_radar digest --lag 0
+
+      - name: Build static site
+        run: |
+          python -m paper_radar publish \
+            --out site \
+            --prune-days 180 \
+            --repo-url "https://github.com/${{ github.repository }}"
+
+      - name: Commit reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A reports
+          if git diff --cached --quiet; then
+            echo "No report changes"
+          else
+            git commit -m "chore: daily digest [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,5 @@
+# Paper Radar 只依赖这几个常见包；全部可选，缺了会自动降级。
+# - PyYAML：读 config.yaml（没有则只能读 JSON 配置）
+# - Jinja2：渲染 HTML 日报（没有则输出简化 HTML）
+PyYAML>=6.0
+Jinja2>=3.0

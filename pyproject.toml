@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paper-radar"
+version = "0.1.0"
+description = "Personal arXiv daily digest: interpretable multi-signal ranking, structured briefs, grounded QA"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+# Neither is strictly required: YAML falls back to JSON, HTML falls back to a simple page.
+full = ["PyYAML>=6.0", "Jinja2>=3.0"]
+
+[project.scripts]
+paper-radar = "paper_radar.cli:main"
+paper_radar = "paper_radar.cli:main"
+
+[tool.setuptools]
+packages = ["paper_radar"]
+
+[tool.setuptools.package-data]
+paper_radar = ["templates/*.j2"]

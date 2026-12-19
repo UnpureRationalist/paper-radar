@@ -1,0 +1,25 @@
+# runtime data (cache, SQLite)
+data/
+
+# generated reports: only html / md / meta.json are committed for the Pages archive
+reports/*/brief.json
+reports/*/preview.html
+reports/*/shot*.png
+
+# generated static site (built by `python -m paper_radar publish`)
+site/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# local config / secrets
+config.local.yaml
+.env
+
+# os
+.DS_Store
+Thumbs.db

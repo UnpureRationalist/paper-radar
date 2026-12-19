@@ -1,0 +1,194 @@
+"""Small dependency-light helpers shared across Paper Radar."""
+from __future__ import annotations
+
+import html as _html
+import json
+import os
+import re
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional
+
+CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+# --------------------------------------------------------------------------
+# time
+# --------------------------------------------------------------------------
+def now_iso() -> str:
+    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+
+
+def today_str() -> str:
+    return datetime.now().strftime("%Y-%m-%d")
+
+
+def resolve_day(day: Optional[str] = None, lag: int = 0) -> str:
+    """Return YYYY-MM-DD, shifted back by ``lag`` days."""
+    if day:
+        base = datetime.strptime(day, "%Y-%m-%d")
+    else:
+        base = datetime.now()
+    return (base - timedelta(days=int(lag or 0))).strftime("%Y-%m-%d")
+
+
+def shift_day(day: str, delta: int) -> str:
+    return (datetime.strptime(day, "%Y-%m-%d") + timedelta(days=delta)).strftime("%Y-%m-%d")
+
+
+def day_range(day: str, lookback_days: int) -> List[str]:
+    """[day - (lookback-1), ..., day] oldest first."""
+    n = max(1, int(lookback_days or 1))
+    return [shift_day(day, -i) for i in range(n - 1, -1, -1)]
+
+
+# --------------------------------------------------------------------------
+# files
+# --------------------------------------------------------------------------
+def ensure_dir(path: Any) -> Path:
+    p = Path(path)
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def read_json(path: Any, default: Any = None) -> Any:
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path: Any, obj: Any) -> None:
+    p = Path(path)
+    ensure_dir(p.parent)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(obj, fh, ensure_ascii=False, indent=2)
+    os.replace(tmp, p)
+
+
+def write_text(path: Any, text: str) -> None:
+    p = Path(path)
+    ensure_dir(p.parent)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(tmp, p)
+
+
+# --------------------------------------------------------------------------
+# text
+# --------------------------------------------------------------------------
+_WS_RE = re.compile(r"[ \t\r\f\v]+")
+_MULTI_NL_RE = re.compile(r"\n{3,}")
+
+
+def clean_text(text: str) -> str:
+    if not text:
+        return ""
+    text = _html.unescape(str(text))
+    text = text.replace("\u00a0", " ")
+    text = _WS_RE.sub(" ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    return _MULTI_NL_RE.sub("\n\n", text).strip()
+
+
+def truncate(text: str, limit: int, suffix: str = "…") -> str:
+    text = (text or "").strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    # prefer cutting at a sentence boundary
+    for sep in ("。", ". ", "! ", "? ", "; "):
+        idx = cut.rfind(sep)
+        if idx > limit * 0.6:
+            return cut[: idx + len(sep)].rstrip() + suffix
+    return cut.rstrip() + suffix
+
+
+def has_cjk(text: str) -> bool:
+    return bool(CJK_RE.search(text or ""))
+
+
+def cjk_bigrams(text: str) -> List[str]:
+    chars = CJK_RE.findall(text or "")
+    out = []
+    for i in range(len(chars) - 1):
+        out.append(chars[i] + chars[i + 1])
+    if len(chars) == 1:
+        out.append(chars[0])
+    return out
+
+
+def tokenize(text: str) -> List[str]:
+    """ASCII-ish tokens used for BM25 / keyword overlap."""
+    return re.findall(r"[a-z0-9][a-z0-9._+#\-]*", (text or "").lower())
+
+
+def word_count(text: str) -> int:
+    return len((text or "").split())
+
+
+def chunk_text(text: str, size: int = 1200, overlap: int = 150) -> List[str]:
+    text = (text or "").strip()
+    if not text:
+        return []
+    if len(text) <= size:
+        return [text]
+    chunks: List[str] = []
+    start = 0
+    while start < len(text):
+        end = min(len(text), start + size)
+        if end < len(text):
+            window = text[start:end]
+            for sep in ("\n\n", "。", ". ", "\n"):
+                idx = window.rfind(sep)
+                if idx > size * 0.55:
+                    end = start + idx + len(sep)
+                    break
+        chunks.append(text[start:end].strip())
+        if end >= len(text):
+            break
+        start = max(end - overlap, start + 1)
+    return [c for c in chunks if len(c) > 40]
+
+
+def strip_html(raw: str) -> str:
+    """Crude HTML -> text used only as a fallback."""
+    raw = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw)
+    raw = re.sub(r"(?i)<br\s*/?>", "\n", raw)
+    raw = re.sub(r"(?i)</(p|div|li|h[1-6]|tr|section|article)>", "\n", raw)
+    raw = re.sub(r"<[^>]+>", " ", raw)
+    return clean_text(_html.unescape(raw))
+
+
+# --------------------------------------------------------------------------
+# logging / retry
+# --------------------------------------------------------------------------
+def log(message: str) -> None:
+    stamp = datetime.now().strftime("%H:%M:%S")
+    print(f"[{stamp}] {message}", file=sys.stderr, flush=True)
+
+
+def sleep(seconds: float) -> None:
+    if seconds and seconds > 0:
+        time.sleep(seconds)
+
+
+def slugify(text: str, limit: int = 60) -> str:
+    text = re.sub(r"[^\w\s\-.]", "", (text or "").lower()).strip()
+    text = re.sub(r"[\s_]+", "-", text)
+    return text[:limit].strip("-") or "item"
+
+
+def dedupe_keep_order(items: Iterable[str]) -> List[str]:
+    seen = set()
+    out = []
+    for item in items:
+        if item not in seen:
+            seen.add(item)
+            out.append(item)
+    return out
