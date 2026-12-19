@@ -90,7 +90,10 @@ def run_digest(
         indexed = _index(store, papers, fulltexts)
         log(f"索引：{indexed} 篇论文的摘要/全文片段")
 
-        summary_tiers = set(cfg.p("scoring.llm_summary_tiers", ["focus"]) or ["focus"])
+        summary_tiers_raw = cfg.p("scoring.llm_summary_tiers", ["focus"]) or []
+        if isinstance(summary_tiers_raw, str):
+            summary_tiers_raw = [summary_tiers_raw]
+        summary_tiers = set(summary_tiers_raw)
         llm_summary_ids = {item.paper.id for item in scored if item.score.tier in summary_tiers}
         summaries = summarize_papers(
             cfg,

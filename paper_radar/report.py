@@ -276,7 +276,7 @@ def render_markdown(brief: Dict[str, Any]) -> str:
         f"权重：{brief['weights']}。规则分数由关键词方向、量化结果、开源代码、顶会接收、HF 社区票数等信号合成；"
         "LLM 分数为 5 维 1-5 打分。两者按配置权重混合。",
         "",
-        f"LLM 用量：{stats['llm_calls']} 次调用 · 输入 {stats['llm_prompt_tokens']} tokens · "
+        f"本次生成 LLM 用量：{stats['llm_calls']} 次调用 · 输入 {stats['llm_prompt_tokens']} tokens · "
         f"输出 {stats['llm_completion_tokens']} tokens · 缓存命中 {stats['llm_cache_hits']} 次。",
         "",
         "自检：`python -m paper_radar digest --day " + brief["day"] + "` 可复现本期；"

@@ -260,7 +260,7 @@
     <p><b>评分怎么来的</b>：规则层综合方向关键词、量化结果、开源代码、顶会接收、HF 社区票数等信号；LLM 层对入围论文做 5 维 1-5 分精评，按权重与规则分混合。分数只是筛选工具，不是论文价值的判决。</p>
     <p>权重：{% for k, v in weights.items() %}<span class="method">{{ k }} {{ v }}</span>{% endfor %}</p>
     <p>本期候选 {{ stats.candidates }} 篇，其中 {{ stats.scored }} 篇完成评分、{{ stats.fulltext }} 篇取到全文。模型：{{ stats.llm_model }}。带 <span class="star">*</span> 的分数包含 LLM 精评。</p>
-    <p>LLM 用量：{{ stats.llm_calls }} 次调用 · 输入 {{ stats.llm_prompt_tokens }} tokens · 输出 {{ stats.llm_completion_tokens }} tokens · 缓存命中 {{ stats.llm_cache_hits }} 次。</p>
+    <p>本次生成 LLM 用量：{{ stats.llm_calls }} 次调用 · 输入 {{ stats.llm_prompt_tokens }} tokens · 输出 {{ stats.llm_completion_tokens }} tokens · 缓存命中 {{ stats.llm_cache_hits }} 次。</p>
     <p>复现：<code>python -m paper_radar digest --day {{ day }}</code> · 追问：<code>python -m paper_radar ask "你的问题"</code></p>
   </footer>
 

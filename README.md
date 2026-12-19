@@ -136,6 +136,7 @@ final = α · heuristic + (1-α) · mean(llm_dims)/5      α = 0.35（可配）
 | `ask` / `show --deep`（按需） | LLM | 按需，不计入每日 |
 
 - 默认每天约 **13 次调用**（之前是约 32 次：120 篇评分 + 17 篇摘要）。
+- 实测（269 篇候选、5 篇重点）：**13 次调用，输入 35,060 tokens、输出 7,540 tokens**；同一份数据第二次运行 **0 次调用**（65 次缓存命中）。
 - LLM 结果按「模型 + prompt 版本 + 论文内容/prompt」缓存在 `data/cache/llm`，同样的论文重跑直接命中缓存，不再花 token；GitHub Actions 的缓存也会复用。
 - 想再省：把 `scoring.llm_prefilter_top_n` 改成 30–40、`digest --top 30`、`--no-llm`，或把 `scoring.llm_summary_tiers` 改成 `[]`（所有卡片都用规则摘要）。
 
