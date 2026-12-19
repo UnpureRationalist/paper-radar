@@ -24,8 +24,10 @@ class ArxivError(RuntimeError):
     pass
 
 
-def _get(url: str, timeout: int = 60, retries: int = 4) -> bytes:
+def _get(url: str, timeout: int = 120, retries: int = 7) -> bytes:
+    """GET with patient backoff; arXiv 429/503 is usually transient throttling."""
     last: Optional[Exception] = None
+    delays = [10, 20, 30, 45, 60, 90, 120]
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -35,7 +37,14 @@ def _get(url: str, timeout: int = 60, retries: int = 4) -> bytes:
                 return resp.read()
         except Exception as exc:  # noqa: BLE001 - network layer, retry everything
             last = exc
-            wait = 3 * (attempt + 1)
+            if attempt >= retries - 1:
+                break
+            wait = delays[min(attempt, len(delays) - 1)]
+            retry_after = None
+            if isinstance(exc, urllib.error.HTTPError) and exc.headers:
+                retry_after = exc.headers.get("Retry-After")
+            if retry_after and str(retry_after).strip().isdigit():
+                wait = max(wait, int(str(retry_after).strip()))
             log("  arXiv 请求失败（%s），%ss 后重试 %s/%s" % (exc, wait, attempt + 1, retries))
             time.sleep(wait)
     raise ArxivError("arXiv API unreachable: %s" % last) from last

@@ -183,26 +183,41 @@ def run_backfill(
 
     for offset in range(window):
         candidate = shift_day(end, -offset)
-        papers = fetch_day(cfg, candidate, offline=offline)
-        if not papers:
-            skipped.append(candidate)
-            log("跳过 %s（无公告数据）" % candidate)
-            continue
-        try:
-            result = run_digest(
-                cfg,
-                candidate,
-                offline=offline,
-                use_llm=use_llm,
-                with_fulltext=with_fulltext,
-                llm_top=llm_top,
-                allow_backfill=False,
-            )
-            reports.append(result)
-            log("已生成 %s/%s：%s" % (len(reports), target, candidate))
-        except Exception as exc:  # noqa: BLE001 - keep going through the window
-            failed.append(candidate)
-            log("%s 失败：%s" % (candidate, exc))
+        for attempt in range(1, 4):
+            try:
+                papers = fetch_day(cfg, candidate, offline=offline)
+            except Exception as exc:  # noqa: BLE001
+                if attempt == 3:
+                    failed.append(candidate)
+                    log("%s 抓取失败：%s" % (candidate, exc))
+                else:
+                    log("%s 抓取失败（%s），30s 后重试 %s/3" % (candidate, exc, attempt))
+                    time.sleep(30)
+                continue
+            if not papers:
+                skipped.append(candidate)
+                log("跳过 %s（无公告数据）" % candidate)
+                break
+            try:
+                result = run_digest(
+                    cfg,
+                    candidate,
+                    offline=offline,
+                    use_llm=use_llm,
+                    with_fulltext=with_fulltext,
+                    llm_top=llm_top,
+                    allow_backfill=False,
+                )
+                reports.append(result)
+                log("已生成 %s/%s：%s" % (len(reports), target, candidate))
+                break
+            except Exception as exc:  # noqa: BLE001 - keep going through the window
+                if attempt == 3:
+                    failed.append(candidate)
+                    log("%s 失败：%s" % (candidate, exc))
+                else:
+                    log("%s 失败（%s），30s 后重试 %s/3" % (candidate, exc, attempt))
+                    time.sleep(30)
         if len(reports) >= target:
             break
 
