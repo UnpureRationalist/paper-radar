@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 from .config import Config
-from .fetch_arxiv import fetch_latest
+from .fetch_arxiv import fetch_day, fetch_latest
 from .fetch_hf import fetch_signals
 from .fulltext import build_chunks, fetch_for_papers
 from .llm import build_client
@@ -15,7 +15,7 @@ from .report import build_brief, write_report
 from .scoring import Scored, score_papers
 from .store import Store
 from .summarize import summarize_papers
-from .utils import log, now_iso
+from .utils import log, now_iso, resolve_day, shift_day
 
 
 def _index(store: Store, papers: List[Paper], fulltexts: Dict[str, Dict[str, Any]], limit: int = 240) -> int:
@@ -41,6 +41,7 @@ def run_digest(
     with_fulltext: bool = True,
     force: bool = False,
     llm_top: Optional[int] = None,
+    allow_backfill: bool = True,
 ) -> Dict[str, Any]:
     started = time.time()
     store = Store(cfg.db_path)
@@ -54,7 +55,10 @@ def run_digest(
     store.start_run(day, meta)
 
     try:
-        day, papers = fetch_latest(cfg, day, offline=offline, force=force)
+        if allow_backfill:
+            day, papers = fetch_latest(cfg, day, offline=offline, force=force)
+        else:
+            papers = fetch_day(cfg, day, offline=offline, force=force)
         if day != requested_day:
             meta["effective_day"] = day
             store.finish_run(requested_day, "superseded", meta)
@@ -153,3 +157,58 @@ def run_digest(
             store.close()
         except Exception:  # noqa: BLE001
             pass
+
+
+def run_backfill(
+    cfg: Config,
+    days: int = 7,
+    end_day: Optional[str] = None,
+    offline: bool = False,
+    use_llm: bool = True,
+    with_fulltext: bool = True,
+    llm_top: Optional[int] = None,
+    max_window: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Generate ``days`` daily reports by walking backwards from ``end_day``.
+
+    Days without announced arXiv data (weekends/holidays) are skipped; the walk
+    continues until ``days`` reports were produced or the window is exhausted.
+    """
+    end = resolve_day(end_day)
+    target = max(1, int(days))
+    window = int(max_window or (target + 14))
+    reports: List[Dict[str, Any]] = []
+    skipped: List[str] = []
+    failed: List[str] = []
+
+    for offset in range(window):
+        candidate = shift_day(end, -offset)
+        papers = fetch_day(cfg, candidate, offline=offline)
+        if not papers:
+            skipped.append(candidate)
+            log("跳过 %s（无公告数据）" % candidate)
+            continue
+        try:
+            result = run_digest(
+                cfg,
+                candidate,
+                offline=offline,
+                use_llm=use_llm,
+                with_fulltext=with_fulltext,
+                llm_top=llm_top,
+                allow_backfill=False,
+            )
+            reports.append(result)
+            log("已生成 %s/%s：%s" % (len(reports), target, candidate))
+        except Exception as exc:  # noqa: BLE001 - keep going through the window
+            failed.append(candidate)
+            log("%s 失败：%s" % (candidate, exc))
+        if len(reports) >= target:
+            break
+
+    return {
+        "days": [r["day"] for r in reports],
+        "reports": reports,
+        "skipped": skipped,
+        "failed": failed,
+    }

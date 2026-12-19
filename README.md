@@ -133,6 +133,8 @@ final = α · heuristic + (1-α) · mean(llm_dims)/5      α = 0.35（可配）
 | `digest --no-fulltext` | 不抓全文（更快） |
 | `digest --top 60` | 只把前 60 篇送 LLM（省钱） |
 | `digest --json` | 输出 JSON，给 agent / 脚本用 |
+| `backfill --days 7` | 回溯最近 7 个有公告数据的日子，逐日生成日报 |
+| `publish --out site` | 把 `reports/` 汇总成静态站点 |
 | `ask "问题"` | 跨论文问答，带引用 |
 | `ask "问题" --paper <id>` | 只在单篇内检索 |
 | `ask --interactive` | 多轮追问 |
@@ -201,7 +203,7 @@ Linux / macOS（crontab）：
 |---|---|
 | 每天 `30 0 * * *`（UTC）= 北京时间 08:30 | 抓取 → 排序 → 摘要 → 生成日报 → 重建站点 → 部署 |
 | push 到 main（改了代码/配置） | 同上 |
-| Actions 页面手动 Run workflow | 同上 |
+| Actions 页面手动 Run workflow | 可填 `days`：1 = 最新一期，7 = 最近一周（自动跳过无公告的日期） |
 
 每次运行会：
 
@@ -209,6 +211,13 @@ Linux / macOS（crontab）：
 2. `python -m paper_radar publish --out site --prune-days 180`（汇总首页、复制历史日报、清理 180 天前的旧报告）
 3. 把 `reports/`（只含 `brief.html` / `brief.md` / `meta.json`）提交回 main，作为历史存档
 4. 用 `actions/deploy-pages` 发布到 GitHub Pages
+
+手动补齐最近一周：
+
+- GitHub 网页：**Actions → Daily Paper Radar → Run workflow → `days` 填 `7` → Run workflow**
+- 本地：`python -m paper_radar backfill --days 7 --publish site`
+
+`backfill` 会从今天往前找，遇到没有公告数据的日期（周末/节假日）自动跳过，直到凑齐 7 期；每期都会走完整的 LLM 精评 + 摘要流程（需要 `DEEPSEEK_API_KEY`）。
 
 一次性配置：
 

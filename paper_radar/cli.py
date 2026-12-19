@@ -12,7 +12,7 @@ from .config import Config, write_default_config
 from .fulltext import load_fulltext
 from .llm import build_client
 from .models import Paper, TIER_LABELS_ZH
-from .pipeline import run_digest
+from .pipeline import run_backfill, run_digest
 from .qa import answer_question, format_answer
 from .scoring import Scored
 from .store import Store
@@ -243,6 +243,43 @@ def cmd_fetch(args: argparse.Namespace, cfg: Config) -> int:
     return 0
 
 
+def cmd_backfill(args: argparse.Namespace, cfg: Config) -> int:
+    result = run_backfill(
+        cfg,
+        days=args.days,
+        end_day=args.end,
+        offline=args.offline,
+        use_llm=not args.no_llm,
+        with_fulltext=not args.no_fulltext,
+        llm_top=args.top,
+    )
+    if args.publish:
+        from .site import build_site
+
+        out = Path(args.publish)
+        if not out.is_absolute():
+            out = cfg.root / out
+        entries = build_site(cfg.reports_dir, out, cfg=cfg)
+        result["site"] = str(out)
+        result["site_days"] = len(entries)
+
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+
+    print()
+    print("回溯完成：%s 期" % len(result["days"]))
+    for day in result["days"]:
+        print("  ✓", day)
+    if result["skipped"]:
+        print("跳过（无数据）：" + ", ".join(result["skipped"]))
+    if result["failed"]:
+        print("失败：" + ", ".join(result["failed"]))
+    if args.publish:
+        print("站点：%s" % result["site"])
+    return 0
+
+
 def cmd_publish(args: argparse.Namespace, cfg: Config) -> int:
     from .site import build_site
 
@@ -339,6 +376,16 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("--dir", default=".")
     i.add_argument("--force", action="store_true")
 
+    b = sub.add_parser("backfill", help="回溯最近若干天，逐日生成日报（可一次补齐一周）")
+    b.add_argument("--days", type=int, default=7, help="生成多少期日报（默认 7）")
+    b.add_argument("--end", help="结束日期 YYYY-MM-DD（默认今天）")
+    b.add_argument("--offline", action="store_true")
+    b.add_argument("--no-llm", action="store_true")
+    b.add_argument("--no-fulltext", action="store_true")
+    b.add_argument("--top", type=int)
+    b.add_argument("--json", action="store_true")
+    b.add_argument("--publish", nargs="?", const="site", default=None, help="同时重建静态站点")
+
     p = sub.add_parser("publish", help="把已生成的日报汇总为静态站点（GitHub Pages）")
     p.add_argument("--out", help="输出目录（默认项目根目录下的 site/）")
     p.add_argument("--prune-days", type=int, default=0, help="只保留最近 N 天的报告（0 = 全保留）")
@@ -364,6 +411,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "feedback": cmd_feedback,
         "stats": cmd_stats,
         "fetch": cmd_fetch,
+        "backfill": cmd_backfill,
         "publish": cmd_publish,
         "init": cmd_init,
     }
