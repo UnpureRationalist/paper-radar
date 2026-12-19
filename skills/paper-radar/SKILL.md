@@ -11,7 +11,7 @@ description: 当用户想看「今天的 arXiv 论文 / 每日精选 / AI Infra 
 <PROJECT_ROOT>
 ```
 
-所有命令都在该目录下执行（`cd` 过去，或用 `--config` 指定配置）。
+`<PROJECT_ROOT>` 是本仓库克隆到本地的路径；所有命令都在该目录下执行（`cd` 过去，或用 `--config` 指定配置）。
 
 ## 何时调用
 
