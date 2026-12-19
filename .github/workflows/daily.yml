@@ -2,8 +2,9 @@ name: Daily Paper Radar
 
 on:
   schedule:
-    # 08:30 Asia/Shanghai (UTC+8) every day
-    - cron: "30 0 * * *"
+    # 10:00 Asia/Shanghai (UTC+8). arXiv announces at 20:00 US Eastern;
+    # 10:00 Beijing is ~1h after the announcement, so yesterday's batch is available.
+    - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       days:

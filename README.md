@@ -189,6 +189,8 @@ Linux / macOS（crontab）：
 
 建议 `--lag 1` 或 `2`：arXiv 有公告延迟（T+0 经常为空，工具会自动回退），而且 HF 票数需要时间积累。
 
+> **arXiv 公布节奏**：美国东部时间周日–周四 20:00 公布新一批论文，周五、周六不公布（见 [Availability of submissions](https://info.arxiv.org/help/availability.html)）。例如周五提交的论文要等到周日晚才公布，北京时间周一上午才会出现在日报里。因此 GitHub Actions 的定时任务放在**北京时间 10:00**（公告之后约 1 小时）；遇到节假日延迟，`fetch_latest` 会自动回退到最近一期。
+
 ## 10. GitHub Pages 自动部署
 
 仓库：[UnpureRationalist/paper-radar](https://github.com/UnpureRationalist/paper-radar)
@@ -201,7 +203,7 @@ Linux / macOS（crontab）：
 
 | 触发 | 行为 |
 |---|---|
-| 每天 `30 0 * * *`（UTC）= 北京时间 08:30 | 抓取 → 排序 → 摘要 → 生成日报 → 重建站点 → 部署 |
+| 每天 `0 2 * * *`（UTC）= 北京时间 10:00 | 抓取 → 排序 → 摘要 → 生成日报 → 重建站点 → 部署 |
 | push 到 main（改了代码/配置） | 同上 |
 | Actions 页面手动 Run workflow | 可填 `days`：1 = 最新一期，7 = 最近一周（自动跳过无公告的日期） |
 
