@@ -15,7 +15,7 @@ from .report import build_brief, write_report
 from .scoring import Scored, score_papers
 from .store import Store
 from .summarize import summarize_papers
-from .utils import log, now_iso, resolve_day, shift_day
+from .utils import log, now_iso, read_json, report_dir_for, resolve_day, shift_day
 
 
 def _index(store: Store, papers: List[Paper], fulltexts: Dict[str, Dict[str, Any]], limit: int = 240) -> int:
@@ -31,6 +31,32 @@ def _index(store: Store, papers: List[Paper], fulltexts: Dict[str, Dict[str, Any
             store.save_chunks(paper.id, chunks)
             count += 1
     return count
+
+
+def existing_report_meta(
+    cfg: Config,
+    day: str,
+    llm_available: bool,
+    force: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """Return the existing report meta when this day is already summarized.
+
+    A report generated in heuristic mode counts as done only when no LLM is
+    available now; when an LLM is available the day is re-generated to upgrade
+    its summaries. ``force=True`` always bypasses this guard.
+    """
+    if force:
+        return None
+    report_dir = report_dir_for(cfg.reports_dir, day)
+    if not (report_dir / "brief.html").is_file():
+        return None
+    meta = read_json(report_dir / "meta.json", {})
+    if not isinstance(meta, dict):
+        meta = {}
+    model = str(meta.get("llm_model") or "")
+    if llm_available and model in ("", "heuristic"):
+        return None
+    return meta
 
 
 def run_digest(
@@ -66,11 +92,36 @@ def run_digest(
         if not papers:
             raise RuntimeError("没有抓到论文：检查网络 / 日期 / categories，或先用 --offline 复用缓存")
 
+        llm_client = build_client(cfg) if use_llm else None
+        llm_available = bool(llm_client and llm_client.available)
+        existing_meta = existing_report_meta(cfg, day, llm_available, force)
+        if existing_meta is not None:
+            log("arXiv：%s 已有日报，跳过生成（已总结）" % day)
+            meta["skipped"] = True
+            meta["reason"] = "report_exists"
+            meta["existing_llm_model"] = str(existing_meta.get("llm_model") or "")
+            store.finish_run(day, "skipped", meta)
+            report_dir = report_dir_for(cfg.reports_dir, day)
+            return {
+                "day": day,
+                "skipped": True,
+                "reason": "report_exists",
+                "paths": {
+                    "html": str(report_dir / "brief.html"),
+                    "md": str(report_dir / "brief.md"),
+                    "json": str(report_dir / "brief.json"),
+                    "meta": str(report_dir / "meta.json"),
+                },
+                "meta": meta,
+                "focus": [],
+                "worth": [],
+            }
+
         signals = fetch_signals(cfg, day, offline=offline, force=force)
         store.upsert_papers(papers)
         log(f"入库：{len(papers)} 篇，社区信号 {len(signals)} 条")
 
-        llm = build_client(cfg) if use_llm else None
+        llm = llm_client
         if llm is not None and not llm.available:
             log(f"LLM 未启用：{llm.reason_unavailable()}（本次仅用规则排序）")
             llm = None
@@ -181,16 +232,20 @@ def run_backfill(
     with_fulltext: bool = True,
     llm_top: Optional[int] = None,
     max_window: Optional[int] = None,
+    force: bool = False,
 ) -> Dict[str, Any]:
     """Generate ``days`` daily reports by walking backwards from ``end_day``.
 
-    Days without announced arXiv data (weekends/holidays) are skipped; the walk
-    continues until ``days`` reports were produced or the window is exhausted.
+    Days without announced arXiv data (weekends/holidays) are skipped; days that
+    already have a summarized report are counted but not regenerated (unless
+    ``force``). The walk continues until ``days`` days are covered or the window
+    is exhausted.
     """
     end = resolve_day(end_day)
     target = max(1, int(days))
     window = int(max_window or (target + 14))
     reports: List[Dict[str, Any]] = []
+    existing: List[str] = []
     skipped: List[str] = []
     failed: List[str] = []
 
@@ -220,9 +275,17 @@ def run_backfill(
                     with_fulltext=with_fulltext,
                     llm_top=llm_top,
                     allow_backfill=False,
+                    force=force,
                 )
-                reports.append(result)
-                log("已生成 %s/%s：%s" % (len(reports), target, candidate))
+                if result.get("skipped"):
+                    existing.append(candidate)
+                    log("%s 已有日报，跳过" % candidate)
+                else:
+                    reports.append(result)
+                    log(
+                        "已生成：%s（覆盖 %s/%s）"
+                        % (candidate, len(reports) + len(existing), target)
+                    )
                 break
             except Exception as exc:  # noqa: BLE001 - keep going through the window
                 if attempt == 3:
@@ -231,11 +294,12 @@ def run_backfill(
                 else:
                     log("%s 失败（%s），30s 后重试 %s/3" % (candidate, exc, attempt))
                     time.sleep(30)
-        if len(reports) >= target:
+        if len(reports) + len(existing) >= target:
             break
 
     return {
         "days": [r["day"] for r in reports],
+        "existing": existing,
         "reports": reports,
         "skipped": skipped,
         "failed": failed,

@@ -213,7 +213,7 @@ Linux / macOS（crontab）：
 仓库：[UnpureRationalist/paper-radar](https://github.com/UnpureRationalist/paper-radar)
 
 - 站点（已上线）：<https://unpurerationalist.github.io/paper-radar/>
-- 首页 `index.html` 按 `report.archive_page_size`（默认 5 期）分页，列出日期与当日 Top 3；`latest.html` 跳转到最新一期；日报详情页顶部有「返回首页」；每期日报在 `reports/<年>/<月>/<日>/brief.html`
+- 首页 `index.html` 按 `report.archive_page_size`（默认 5 期）分页，列出日期与当日 Top 3；`latest.html` 跳转到最新一期；日报详情页顶部有「返回首页」、右下角有「回到顶部」按钮；每期日报在 `reports/<年>/<月>/<日>/brief.html`
 - 自定义域名：`arcsin2.cloud` 目前解析到 Cloudflare 上的独立站点，`https://arcsin2.cloud/paper-radar/` 还没有接入。要接入两种做法：① 在 Cloudflare/服务器上把 `/paper-radar/*` 重定向或反代到上面的 Pages 地址；② 把 `arcsin2.cloud` 绑定为该站点的自定义域名（当前用户站点的 Pages 配置里 `cname` 为空，说明域名目前不在 GitHub Pages 上）。
 
 工作流：[`.github/workflows/daily.yml`](.github/workflows/daily.yml)
@@ -222,7 +222,7 @@ Linux / macOS（crontab）：
 |---|---|
 | 每天 `0 2 * * *`（UTC）= 北京时间 10:00 | 抓取 → 排序 → 摘要 → 生成日报 → 重建站点 → 部署 |
 | push 到 main（改了代码/配置） | 同上 |
-| Actions 页面手动 Run workflow | 可填 `days`：1 = 最新一期，7 = 最近一周（自动跳过无公告的日期） |
+| Actions 页面手动 Run workflow | `days`：1 = 最新一期，7 = 最近一周；勾选 `force` 可强制重算已有日报 |
 
 每次运行会：
 
@@ -230,6 +230,8 @@ Linux / macOS（crontab）：
 2. `python -m paper_radar publish --out site --prune-days 180`（汇总首页、复制历史日报、清理 180 天前的旧报告）
 3. 把 `reports/`（只含 `brief.html` / `brief.md` / `meta.json`）提交回 main，作为历史存档
 4. 用 `actions/deploy-pages` 发布到 GitHub Pages
+
+**重复执行校验**：`digest` 抓取到的最新日期如果已经有日报（且 meta 显示已用 LLM 总结；或者当前没有可用 LLM），会直接跳过，不再调用 LLM、不重写报告。`backfill` 则跳过已有日报的日期，只补缺失的日期。即使跳过生成，脚本仍会重建站点并部署（所以修改模板/代码后 push 依然生效）。需要强制重算时：Run workflow 勾选 `force`，或本地命令加 `--force`。
 
 手动补齐最近一周：
 

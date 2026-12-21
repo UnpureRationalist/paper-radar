@@ -11,6 +11,7 @@ from paper_radar.config import Config
 from paper_radar.features import Features, Lexicon, compute_features, detect_venue, extract_code_url
 from paper_radar.llm_cache import LLMCache
 from paper_radar.models import Paper, Score
+from paper_radar.pipeline import existing_report_meta
 from paper_radar.qa import base_terms
 from paper_radar.report import mini_md
 from paper_radar.scoring import Scored, assign_tiers, llm_rubric
@@ -233,6 +234,7 @@ class SiteTests(unittest.TestCase):
             self.assertTrue((site / "reports" / "2026" / "01" / "02" / "brief.html").exists())
             self.assertTrue((site / "favicon.svg").exists())
             self.assertTrue((site / "favicon.ico").exists())
+            self.assertTrue((site / "backtotop.js").exists())
             self.assertIn("reports/2026/01/02/brief.html", (site / "latest.html").read_text(encoding="utf-8"))
             self.assertIn('rel="icon"', (site / "index.html").read_text(encoding="utf-8"))
 
@@ -282,6 +284,33 @@ class SiteTests(unittest.TestCase):
             report_html = (site / "reports" / "2026" / "01" / "03" / "brief.html").read_text(encoding="utf-8")
             self.assertIn("返回首页", report_html)
             self.assertIn('rel="icon"', report_html)
+            self.assertIn("backtotop.js", report_html)
+
+
+class SkipLogicTests(unittest.TestCase):
+    def test_existing_report_rules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Config.load()
+            cfg.set("report.dir", str(Path(tmp) / "reports"))
+            day = "2026-01-03"
+            report_dir = Path(cfg.reports_dir) / "2026" / "01" / "03"
+            report_dir.mkdir(parents=True)
+            (report_dir / "brief.html").write_text("x", encoding="utf-8")
+
+            (report_dir / "meta.json").write_text(
+                json.dumps({"llm_model": "deepseek-chat"}), encoding="utf-8"
+            )
+            self.assertIsNotNone(existing_report_meta(cfg, day, llm_available=True))
+            self.assertIsNone(existing_report_meta(cfg, day, llm_available=True, force=True))
+
+            (report_dir / "meta.json").write_text(
+                json.dumps({"llm_model": "heuristic"}), encoding="utf-8"
+            )
+            self.assertIsNone(existing_report_meta(cfg, day, llm_available=True))
+            self.assertIsNotNone(existing_report_meta(cfg, day, llm_available=False))
+
+            (report_dir / "brief.html").unlink()
+            self.assertIsNone(existing_report_meta(cfg, day, llm_available=False))
 
 
 if __name__ == "__main__":

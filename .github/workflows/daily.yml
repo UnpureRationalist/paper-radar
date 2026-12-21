@@ -11,6 +11,11 @@ on:
         description: "回溯天数：1 = 只更新最新一期；7 = 最近一周"
         required: false
         default: "1"
+      force:
+        description: "强制重新生成已有日报（忽略“已总结则跳过”的校验）"
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -60,12 +65,14 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           DAYS="${{ github.event.inputs.days || '1' }}"
-          echo "backfill days: $DAYS"
+          FORCE="${{ github.event.inputs.force || 'false' }}"
+          if [ "$FORCE" = "true" ]; then FORCE_FLAG="--force"; else FORCE_FLAG=""; fi
+          echo "backfill days: $DAYS | force: $FORCE"
           for attempt in 1 2 3; do
             if [ "$DAYS" -le 1 ]; then
-              python -m paper_radar digest --lag 0 && exit 0
+              python -m paper_radar digest --lag 0 $FORCE_FLAG && exit 0
             else
-              python -m paper_radar backfill --days "$DAYS" && exit 0
+              python -m paper_radar backfill --days "$DAYS" $FORCE_FLAG && exit 0
             fi
             echo "digest attempt $attempt failed"
             if [ "$attempt" -lt 3 ]; then sleep 60; fi

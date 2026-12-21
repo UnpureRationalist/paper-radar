@@ -58,6 +58,12 @@ def cmd_digest(args: argparse.Namespace, cfg: Config) -> int:
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
 
+    if result.get("skipped"):
+        print()
+        print(f"=== {result['day']} 已有日报，跳过生成 ===")
+        print(f"已存在：{result['paths']['html']}")
+        return 0
+
     meta = result["meta"]
     shown_day = result["day"]
     print()
@@ -252,6 +258,7 @@ def cmd_backfill(args: argparse.Namespace, cfg: Config) -> int:
         use_llm=not args.no_llm,
         with_fulltext=not args.no_fulltext,
         llm_top=args.top,
+        force=args.force,
     )
     if args.publish:
         from .site import build_site
@@ -268,9 +275,11 @@ def cmd_backfill(args: argparse.Namespace, cfg: Config) -> int:
         return 0
 
     print()
-    print("回溯完成：%s 期" % len(result["days"]))
+    print("回溯完成：新生成 %s 期，已有 %s 期" % (len(result["days"]), len(result.get("existing", []))))
     for day in result["days"]:
         print("  ✓", day)
+    if result.get("existing"):
+        print("  已有（跳过）：" + ", ".join(result["existing"]))
     if result["skipped"]:
         print("跳过（无数据）：" + ", ".join(result["skipped"]))
     if result["failed"]:
@@ -383,6 +392,7 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--no-llm", action="store_true")
     b.add_argument("--no-fulltext", action="store_true")
     b.add_argument("--top", type=int)
+    b.add_argument("--force", action="store_true", help="忽略已有日报，强制重新生成")
     b.add_argument("--json", action="store_true")
     b.add_argument("--publish", nargs="?", const="site", default=None, help="同时重建静态站点")
 
