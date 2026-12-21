@@ -1,0 +1,55 @@
+{
+  "day": "2026-12-18",
+  "generated_at": "2026-12-21 08:01",
+  "candidates": 225,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "llm_calls": 13,
+  "llm_prompt_tokens": 35680,
+  "llm_completion_tokens": 7669,
+  "llm_cache_hits": 0,
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.31103",
+      "title": "Joint Runtime Optimization of Expert Count and Precision for Efficient On-Device MoE Inference",
+      "score": 0.795,
+      "one_liner": "端侧MoE联合优化专家数与精度，实测提速显著，系统贡献扎实",
+      "url": "https://arxiv.org/abs/2612.31103v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.29939",
+      "title": "Reducing KV Cache Restoration Stalls in LLM Serving",
+      "score": 0.792,
+      "one_liner": "定位KV恢复三大停顿并协同CPU/DMA/SM，TTFT大幅下降",
+      "url": "https://arxiv.org/abs/2612.29939v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.31117",
+      "title": "Hardware-Aware Language Model Quantization for a Many-Core AI Inference Accelerator",
+      "score": 0.736,
+      "one_liner": "面向多核加速器的全栈量化优化，格式设计空间纳入搜索，工程性强",
+      "url": "https://arxiv.org/abs/2612.31117v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.30452",
+      "title": "Spec-MK: Fusing the Draft and Target Models of Speculative Decoding in One Persistent MegaKernel",
+      "score": 0.719,
+      "one_liner": "将草稿与验证融合进单个持久MegaKernel，单卡投机解码提速1.3-1.5x",
+      "url": "https://arxiv.org/abs/2612.30452v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.29884",
+      "title": "Sandswap: Compute-Disk Decoupled tinyVM Pooling for Millisecond AI Agent Sandboxes",
+      "score": 0.706,
+      "one_liner": "计算-磁盘解耦tinyVM池，沙箱切换降至毫秒级，直接解决agent沙箱延迟痛点",
+      "url": "https://arxiv.org/abs/2612.29884v1"
+    }
+  ]
+}
