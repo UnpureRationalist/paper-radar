@@ -1,0 +1,55 @@
+{
+  "day": "2026-12-21",
+  "generated_at": "2026-12-22 08:08",
+  "candidates": 237,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "llm_calls": 13,
+  "llm_prompt_tokens": 35481,
+  "llm_completion_tokens": 7145,
+  "llm_cache_hits": 0,
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.34363",
+      "title": "Co-Optimizing Compute and Network for Fast KV Cache Migration Across LLM Agents",
+      "score": 0.813,
+      "one_liner": "跨节点KV迁移联合调度发送端计算与网络，TTFT降80%，系统贡献扎实",
+      "url": "https://arxiv.org/abs/2612.34363v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.34721",
+      "title": "FolioKV: State-Complete Prefix Reuse for Disaggregated Sparse-Attention Serving",
+      "score": 0.768,
+      "one_liner": "稀疏注意力分离式服务的前缀复用契约，系统设计扎实、收益明确",
+      "url": "https://arxiv.org/abs/2612.34721v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.34404",
+      "title": "ZipBack: Agentic LLM Serving with Lossless KV Compression and Write-Back",
+      "score": 0.742,
+      "one_liner": "主机KV层无损压缩+写回策略，缓解agent场景主机内存瓶颈",
+      "url": "https://arxiv.org/abs/2612.34404v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.35240",
+      "title": "StarInfer: Pooling Memory at Rack Scale for Inference in Large Scale-Up Domains",
+      "score": 0.737,
+      "one_liner": "机架级内存池化与去重推理引擎，思路新但实验细节未给出",
+      "url": "https://arxiv.org/abs/2612.35240v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.35218",
+      "title": "AgentENV: Scaling Execution Environments for AI Agents",
+      "score": 0.725,
+      "one_liner": "微VM沙箱状态弹性，快照与恢复大幅加速，直接服务Agent推理基础设施",
+      "url": "https://arxiv.org/abs/2612.35218v1"
+    }
+  ]
+}
