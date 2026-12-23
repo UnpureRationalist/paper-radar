@@ -1,0 +1,55 @@
+{
+  "day": "2026-12-22",
+  "generated_at": "2026-12-23 08:00",
+  "candidates": 231,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "llm_calls": 13,
+  "llm_prompt_tokens": 35255,
+  "llm_completion_tokens": 7637,
+  "llm_cache_hits": 0,
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.36934",
+      "title": "Sluice: Scheduling Host Memory for KV-Cache Reloads on Multi-GPU Nodes",
+      "score": 0.804,
+      "one_liner": "把主机内存作为调度资源，多GPU KV重载达97%链路带宽，TTFT大降",
+      "url": "https://arxiv.org/abs/2612.36934v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.37069",
+      "title": "Beyond Token Balance: Chasing the Drifting Optimum of Expert Placement in MoE Serving",
+      "score": 0.791,
+      "one_liner": "指出token均衡误判MoE专家放置，提出延迟评估与在线漂移跟踪，落地vLLM",
+      "url": "https://arxiv.org/abs/2612.37069v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.36121",
+      "title": "ORBIT: Exact Symmetry Reduction for Distributed Training Simulation",
+      "score": 0.773,
+      "one_liner": "分布式训练模拟器对称性约简，Lean形式化验证，92倍加速",
+      "url": "https://arxiv.org/abs/2612.36121v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.37607",
+      "title": "AttuneKV: Receiver-Aware KV-Cache Handoff for Efficient Multi-Agent Inference",
+      "score": 0.754,
+      "one_liner": "多智能体KV交接中按接收方重算与保留决策，TTFT与显存双降",
+      "url": "https://arxiv.org/abs/2612.37607v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.36795",
+      "title": "MAGOS: An Autonomous Megakernel Agent for Jointly Optimizing Task Graphs, Operators, and Schedules",
+      "score": 0.743,
+      "one_liner": "用LLM智能体联合优化megakernel任务图、算子与调度，解码提速",
+      "url": "https://arxiv.org/abs/2612.36795v1"
+    }
+  ]
+}
