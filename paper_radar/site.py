@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .config import Config
-from .utils import ensure_dir, iter_report_days, log, read_json, write_text
+from .utils import ensure_dir, iter_report_days, log, mathify, mathify_html, read_json, write_text
 
 try:
     from jinja2 import Environment, FileSystemLoader, select_autoescape  # type: ignore
@@ -40,6 +40,18 @@ FAVICON_LINKS = (
     '<meta name="theme-color" content="#1b1c1f">\n'
 )
 
+MATHJAX_SNIPPET = r"""<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
+  },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+"""
+
 
 def _inject_favicon(html: str) -> str:
     """Add favicon links to reports generated before the template had them."""
@@ -67,7 +79,12 @@ def _prepare_report_html(html: str) -> str:
         html = html.replace(
             "</body>", '<script src="../../../../backtotop.js" defer></script>\n</body>', 1
         )
-    return html
+    if "mathjax@3" not in html.lower():
+        if "</body>" in html:
+            html = html.replace("</body>", MATHJAX_SNIPPET + "</body>", 1)
+        else:
+            html += MATHJAX_SNIPPET
+    return mathify_html(html)
 
 
 def copy_static(out_dir: Path) -> None:
@@ -181,8 +198,9 @@ def _render_index(
             trim_blocks=True,
             lstrip_blocks=True,
         )
+        env.filters["mathify"] = mathify
         template = env.get_template("site_index.html.j2")
-        return template.render(
+        rendered = template.render(
             entries=entries,
             site_name=site_name,
             tagline=tagline,
@@ -194,6 +212,7 @@ def _render_index(
             prev_url=prev_url,
             next_url=next_url,
         )
+        return mathify_html(rendered)
 
     items = []
     for entry in entries:
@@ -210,7 +229,7 @@ def _render_index(
             ('<a href="%s">上一页</a>' % prev_url) if prev_url else "",
             ('<a href="%s">下一页</a>' % next_url) if next_url else "",
         )
-    return (
+    return mathify_html(
         "<!doctype html><html lang='zh-CN'><meta charset='utf-8'>"
         "<body style='max-width:820px;margin:40px auto;font-family:sans-serif'>"
         "<h1>%s</h1><p>%s</p><ul>%s</ul>%s</body></html>"

@@ -17,7 +17,7 @@ from paper_radar.report import mini_md
 from paper_radar.scoring import Scored, assign_tiers, llm_rubric
 from paper_radar.store import Store
 from paper_radar.summarize import summarize_papers
-from paper_radar.utils import chunk_text, resolve_day
+from paper_radar.utils import chunk_text, mathify, mathify_html, resolve_day
 
 
 INFRA_ABSTRACT = (
@@ -109,6 +109,21 @@ class TextTests(unittest.TestCase):
 
     def test_resolve_day(self):
         self.assertEqual(resolve_day("2026-12-10", 2), "2026-12-08")
+
+    def test_mathify(self):
+        self.assertEqual(mathify("$N_F M_{\\mathrm{gpu}}$"), "\\(N_F M_{\\mathrm{gpu}}\\)")
+        self.assertEqual(mathify("M$^2$-Merge"), "M\\(^2\\)-Merge")
+        self.assertEqual(mathify("$α$-Smith"), "\\(α\\)-Smith")
+        self.assertEqual(mathify("$$x^2$$"), "\\[x^2\\]")
+        currency = "price $4.79/H100-h and $0.10/instance"
+        self.assertEqual(mathify(currency), currency)
+
+    def test_mathify_html_skips_scripts(self):
+        html = '<p>cost $4.79 and $0.10</p><p>$x^2$</p><script>var a="$x$";</script>'
+        out = mathify_html(html)
+        self.assertIn("cost $4.79 and $0.10", out)
+        self.assertIn("\\(x^2\\)", out)
+        self.assertIn('var a="$x$";', out)
 
 
 class StoreTests(unittest.TestCase):
@@ -285,6 +300,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn("返回首页", report_html)
             self.assertIn('rel="icon"', report_html)
             self.assertIn("backtotop.js", report_html)
+            self.assertIn("mathjax@3", report_html)
 
 
 class SkipLogicTests(unittest.TestCase):

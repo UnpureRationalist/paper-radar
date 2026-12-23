@@ -174,7 +174,7 @@
   {% set p = item.paper %}{% set s = item.score %}
   <article class="card">
     <div class="rank">{{ item.rank }}</div>
-    <h3><a href="{{ p.abs_url }}" target="_blank" rel="noopener">{{ p.title }}</a></h3>
+    <h3><a href="{{ p.abs_url }}" target="_blank" rel="noopener">{{ p.title|mathify }}</a></h3>
     <div class="meta">
       <span>{{ p.author_line }}</span>
       <span class="dot">·</span>
@@ -201,13 +201,13 @@
       {% endfor %}
     </div>
 
-    {% if s.one_liner %}<div class="oneline">{{ s.one_liner }}</div>{% endif %}
+    {% if s.one_liner %}<div class="oneline">{{ s.one_liner|mathify }}</div>{% endif %}
 
     <div class="summary">{{ item.summary_html|safe }}</div>
 
     {% if item.reasons %}
     <div class="reasons">
-      {% for r in item.reasons[:6] %}<span>{{ r }}</span>{% endfor %}
+      {% for r in item.reasons[:6] %}<span>{{ r|mathify }}</span>{% endfor %}
     </div>
     {% endif %}
 
@@ -228,8 +228,8 @@
       <div class="w-rank">{{ item.rank }}</div>
       <div class="w-score">{{ '%.2f'|format(s.final) }}</div>
       <div class="w-main">
-        <div class="w-title"><a href="{{ p.abs_url }}" target="_blank" rel="noopener">{{ p.title }}</a></div>
-        {% if s.one_liner %}<div class="w-note">{{ s.one_liner }}</div>{% endif %}
+        <div class="w-title"><a href="{{ p.abs_url }}" target="_blank" rel="noopener">{{ p.title|mathify }}</a></div>
+        {% if s.one_liner %}<div class="w-note">{{ s.one_liner|mathify }}</div>{% endif %}
       </div>
       <div class="w-cats">{{ p.primary_category }}</div>
     </div>
@@ -252,7 +252,7 @@
           <td class="num">{{ row.rank }}</td>
           <td class="title">
             <span class="tier {{ row.tier }}"></span>
-            <a href="{{ row.url }}" target="_blank" rel="noopener">{{ row.title }}</a>
+            <a href="{{ row.url }}" target="_blank" rel="noopener">{{ row.title|mathify }}</a>
           </td>
           {% for d in row.dims %}<td class="num">{{ '%.2f'|format(d.value) }}</td>{% endfor %}
           <td class="num"><b>{{ '%.2f'|format(row.final) }}</b>{% if row.llm %}<span class="star">*</span>{% endif %}</td>
@@ -272,5 +272,15 @@
 
 </div>
 <script src="../../../../backtotop.js" defer></script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
+  },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </body>
 </html>

@@ -102,7 +102,7 @@
         {% for item in entry.top[:3] %}
         <li>
           <span class="score">{{ '%.2f'|format(item.score) }}</span>
-          <span class="t">{{ item.title }}</span>
+          <span class="t">{{ item.title|mathify }}</span>
         </li>
         {% endfor %}
       </ol>
@@ -128,5 +128,15 @@
     <p>本页由 GitHub Actions 每天自动更新 · <a href="{{ repo_url }}" target="_blank" rel="noopener">{{ repo_url }}</a></p>
   </footer>
 </div>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
+  },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </body>
 </html>

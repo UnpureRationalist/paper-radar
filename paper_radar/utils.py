@@ -166,6 +166,78 @@ def strip_html(raw: str) -> str:
 
 
 # --------------------------------------------------------------------------
+# math delimiters for the static HTML reports
+# --------------------------------------------------------------------------
+_DISPLAY_MATH_RE = re.compile(r"\$\$(.+?)\$\$", re.DOTALL)
+_INLINE_MATH_RE = re.compile(r"(?<!\\)\$(?!\$)([^$\n]+?)(?<!\\)\$(?!\$)")
+_MATH_SIGNAL_RE = re.compile(r"[\\^_=+<>|*]|[α-ωΑ-Ω]")
+_MATH_IDENT_RE = re.compile(r"^(?:[A-Za-z][A-Za-z0-9]{0,2}|[A-Za-z]\([^()\n]*\))$")
+
+# Tags whose contents must not be passed through mathify_html().
+_MATH_SKIP_TAGS = {"script", "style", "pre", "code", "textarea", "noscript"}
+
+
+def mathify(text: str) -> str:
+    """Turn likely LaTeX ``$...$`` / ``$$...$$`` into MathJax delimiters.
+
+    Only math-looking pairs are converted; currency such as ``$4.79`` is left
+    untouched. MathJax is configured to process ``\\(...\\)`` and ``\\[...\\]``
+    only, so leftover dollar signs render as plain text.
+    """
+    if not text or "$" not in text:
+        return text or ""
+
+    def display(match: "re.Match[str]") -> str:
+        content = match.group(1)
+        if CJK_RE.search(content):
+            return match.group(0)
+        return "\\[" + content.strip() + "\\]"
+
+    def inline(match: "re.Match[str]") -> str:
+        content = match.group(1)
+        if CJK_RE.search(content):
+            return match.group(0)
+        stripped = content.strip()
+        if not stripped:
+            return match.group(0)
+        if _MATH_SIGNAL_RE.search(stripped) or _MATH_IDENT_RE.match(stripped):
+            return "\\(" + content + "\\)"
+        return match.group(0)
+
+    text = _DISPLAY_MATH_RE.sub(display, text)
+    return _INLINE_MATH_RE.sub(inline, text)
+
+
+def mathify_html(html_text: str) -> str:
+    """Apply :func:`mathify` to HTML text nodes, leaving tags/scripts alone."""
+    if not html_text or "$" not in html_text:
+        return html_text or ""
+    parts = re.split(r"(<[^>]+>)", html_text)
+    out: List[str] = []
+    skip_stack: List[str] = []
+    for part in parts:
+        if not part:
+            continue
+        if part.startswith("<"):
+            tag_match = re.match(r"<\s*(/?)\s*([a-zA-Z0-9]+)", part)
+            if tag_match:
+                closing = bool(tag_match.group(1))
+                tag = tag_match.group(2).lower()
+                if tag in _MATH_SKIP_TAGS:
+                    if closing:
+                        if skip_stack and skip_stack[-1] == tag:
+                            skip_stack.pop()
+                        elif tag in skip_stack:
+                            skip_stack.remove(tag)
+                    elif not part.rstrip().endswith("/>"):
+                        skip_stack.append(tag)
+            out.append(part)
+        else:
+            out.append(part if skip_stack else mathify(part))
+    return "".join(out)
+
+
+# --------------------------------------------------------------------------
 # logging / retry
 # --------------------------------------------------------------------------
 def log(message: str) -> None:

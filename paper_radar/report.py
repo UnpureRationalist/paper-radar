@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 from .config import Config
 from .models import DIM_LABELS_ZH, DIMS, TIER_LABELS_ZH
 from .store import Store
-from .utils import ensure_dir, log, report_dir_for, write_json, write_text
+from .utils import ensure_dir, log, mathify, mathify_html, report_dir_for, write_json, write_text
 
 try:
     from jinja2 import Environment, FileSystemLoader, select_autoescape  # type: ignore
@@ -25,6 +25,7 @@ TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 # tiny markdown renderer (headings / lists / bold / code / links / quotes)
 # ---------------------------------------------------------------------------
 def _inline(text: str) -> str:
+    text = mathify(text)
     text = _html.escape(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", text)
@@ -298,6 +299,7 @@ def render_html(brief: Dict[str, Any]) -> str:
             trim_blocks=True,
             lstrip_blocks=True,
         )
+        env.filters["mathify"] = mathify
         template = env.get_template("brief.html.j2")
         return template.render(**context)
     return _fallback_html(brief)
@@ -307,7 +309,7 @@ def _fallback_html(brief: Dict[str, Any]) -> str:
     body = [f"<h1>{_html.escape(brief['day'])} · 论文雷达</h1>"]
     for item in brief["focus"]:
         p = item["paper"]
-        body.append(f"<h2>{item['rank']}. <a href='{p['abs_url']}'>{_html.escape(p['title'])}</a></h2>")
+        body.append(f"<h2>{item['rank']}. <a href='{p['abs_url']}'>{_html.escape(mathify(p['title']))}</a></h2>")
         body.append(item["summary_html"])
     return (
         "<!doctype html><html lang='zh-CN'><meta charset='utf-8'>"
@@ -359,7 +361,7 @@ def write_report(
     brief = build_brief(day, store, cfg, meta)
     out_dir = ensure_dir(report_dir_for(cfg.reports_dir, day))
     md = render_markdown(brief)
-    html_doc = render_html(brief)
+    html_doc = mathify_html(render_html(brief))
     write_text(out_dir / "brief.md", md)
     write_text(out_dir / "brief.html", html_doc)
     write_json(out_dir / "brief.json", brief)
