@@ -1,0 +1,55 @@
+{
+  "day": "2026-12-23",
+  "generated_at": "2026-12-24 08:00",
+  "candidates": 211,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "llm_calls": 13,
+  "llm_prompt_tokens": 36979,
+  "llm_completion_tokens": 8072,
+  "llm_cache_hits": 0,
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.38337",
+      "title": "KDA: Kernel Design Agents",
+      "score": 0.793,
+      "one_liner": "Agent自动优化GPU内核并端到端加速SGLang，递归改进范式影响大",
+      "url": "https://arxiv.org/abs/2612.38337v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.39491",
+      "title": "TensorBridge: Bridging Microscaled FP4 Weights to FP8 Tensor Cores for LLM Serving",
+      "score": 0.785,
+      "one_liner": "寄存器级NVFP4转FP8算子构造，Hopper上恢复FP8 Tensor Core路径，工程价值高",
+      "url": "https://arxiv.org/abs/2612.39491v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.38796",
+      "title": "Locating the Errors That Matter in a Quantized KV Cache",
+      "score": 0.772,
+      "one_liner": "揭示量化KV缓存误差定位，KeepL0几乎零开销保住精度，工程价值高",
+      "url": "https://arxiv.org/abs/2612.38796v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.39343",
+      "title": "FlashAdapter-KV: Post-Training Cross-Layer Latent Indexing for SSD-Based Sparse Attention Serving",
+      "score": 0.768,
+      "one_liner": "跨层INT4索引+io_uring SSD引擎，突破HBM墙，长上下文稀疏注意力服务",
+      "url": "https://arxiv.org/abs/2612.39343v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.38217",
+      "title": "Self-Sampling Guess-Verify-Refine: Fast and Exact Top-K Selection for Long-Context Sparse Attention across GPU Generations",
+      "score": 0.755,
+      "one_liner": "无状态GVR精确top-K选择，跨GPU多基线大幅加速，实验扎实",
+      "url": "https://arxiv.org/abs/2612.38217v1"
+    }
+  ]
+}
