@@ -1,0 +1,55 @@
+{
+  "day": "2026-12-24",
+  "generated_at": "2026-12-25 08:17",
+  "candidates": 190,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "llm_calls": 13,
+  "llm_prompt_tokens": 35810,
+  "llm_completion_tokens": 7471,
+  "llm_cache_hits": 0,
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.40458",
+      "title": "Rivus: Out of HBM? Serving Infinite Remote CPU KV Cache at Local GPU Speed",
+      "score": 0.849,
+      "one_liner": "远程CPU KV缓存近GPU速度，消除分页碎片并重叠传输，TTFT大幅降低",
+      "url": "https://arxiv.org/abs/2612.40458v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.40502",
+      "title": "The 2KB Token: Attending Directly to a Shared Cross-Layer KV Cache",
+      "score": 0.817,
+      "one_liner": "跨层共享2KB int4 KV码并融合内核直接注意力，压缩64-72倍且几乎无损",
+      "url": "https://arxiv.org/abs/2612.40502v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.40534",
+      "title": "TokenBox: Reusing Vision Tokens for Fast and Efficient VLM Serving",
+      "score": 0.783,
+      "one_liner": "视觉token与KV缓存联合管理，VLM服务TTFT降45%，系统扎实",
+      "url": "https://arxiv.org/abs/2612.40534v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.40290",
+      "title": "Faster Inference and Training of Large Language Models using Strassen-like Matrix Multiplication Algorithms",
+      "score": 0.78,
+      "one_liner": "首个将亚立方矩阵乘法系统化用于LLM训练推理，含量化误差补偿与融合优化",
+      "url": "https://arxiv.org/abs/2612.40290v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.40521",
+      "title": "PlateauTree: Hardware-Tile-Aligned Draft-Tree Speculative Decoding on Ascend NPUs",
+      "score": 0.769,
+      "one_liner": "面向昇腾NPU的硬件瓦片对齐草稿树投机解码，解决混合注意力与状态快照开销",
+      "url": "https://arxiv.org/abs/2612.40521v1"
+    }
+  ]
+}
