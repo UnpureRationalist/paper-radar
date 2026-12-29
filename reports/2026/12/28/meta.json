@@ -1,0 +1,55 @@
+{
+  "day": "2026-12-28",
+  "generated_at": "2026-12-29 08:56",
+  "candidates": 157,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "llm_calls": 13,
+  "llm_prompt_tokens": 36073,
+  "llm_completion_tokens": 7535,
+  "llm_cache_hits": 0,
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.45125",
+      "title": "SpliceServe: Making Position-Independent KV Caching Pay Off for Concurrent Reasoning",
+      "score": 0.774,
+      "one_liner": "位置无关KV缓存服务系统，层组交错修复兼顾吞吐与解码延迟",
+      "url": "https://arxiv.org/abs/2612.45125v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.44757",
+      "title": "Efficient Serving of LLM Agents on MoE Models",
+      "score": 0.767,
+      "one_liner": "以slice抽象调度MoE智能体请求，提升专家局部性与吞吐",
+      "url": "https://arxiv.org/abs/2612.44757v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.45137",
+      "title": "Thrashing in the KV Cache: Load Control for Multi-Agent LLM Serving",
+      "score": 0.744,
+      "one_liner": "多智能体KV缓存抖动问题，比较优先级与准入并提Cardea",
+      "url": "https://arxiv.org/abs/2612.45137v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.44169",
+      "title": "Revisiting Execution and Persistence Granularity for Hybrid LLM Prefill",
+      "score": 0.73,
+      "one_liner": "解耦执行与状态持久化粒度的双时间尺度预填充调度",
+      "url": "https://arxiv.org/abs/2612.44169v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.44397",
+      "title": "ReDAPT: Recurrent Depth Adaptation for Large Reasoning Models",
+      "score": 0.722,
+      "one_liner": "两阶段将非循环模型转为循环深度模型，推理能力显著提升",
+      "url": "https://arxiv.org/abs/2612.44397v1"
+    }
+  ]
+}
