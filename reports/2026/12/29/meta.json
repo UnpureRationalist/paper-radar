@@ -1,0 +1,55 @@
+{
+  "day": "2026-12-29",
+  "generated_at": "2026-12-30 08:47",
+  "candidates": 190,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "llm_calls": 13,
+  "llm_prompt_tokens": 35544,
+  "llm_completion_tokens": 7378,
+  "llm_cache_hits": 0,
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.46239",
+      "title": "Cast: Locality-Aware Co-location for Efficient Multi-Agent LLM Serving",
+      "score": 0.764,
+      "one_liner": "多智能体共置调度，联合建模前缀KV复用与MoE专家共享，延迟降44%",
+      "url": "https://arxiv.org/abs/2612.46239v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.46294",
+      "title": "LegatoServe: Goodput-Optimized Serving for Real-Time Streaming Text-to-Speech",
+      "score": 0.758,
+      "one_liner": "流式TTS服务系统，分离首音频与续解码池，goodput提升4.55x",
+      "url": "https://arxiv.org/abs/2612.46294v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.45769",
+      "title": "Moodist: GPU Collectives as CPU-Driven Compiled Plans",
+      "score": 0.739,
+      "one_liner": "CPU驱动编译式GPU集合通信库，GB300上显著超越NCCL",
+      "url": "https://arxiv.org/abs/2612.45769v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.46190",
+      "title": "BFPS: A Bidirectional Folded Prefix Scan Context Parallelism for Linear Attention",
+      "score": 0.737,
+      "one_liner": "线性注意力zigzag上下文并行前缀扫描，通信对数深度",
+      "url": "https://arxiv.org/abs/2612.46190v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.46493",
+      "title": "CASS: Critical-Path-Aware Scheduling for Self-Speculative Decoding in Looped Language Models",
+      "score": 0.726,
+      "one_liner": "循环模型自投机解码的关键路径调度，加速2.6-6.5x",
+      "url": "https://arxiv.org/abs/2612.46493v1"
+    }
+  ]
+}
