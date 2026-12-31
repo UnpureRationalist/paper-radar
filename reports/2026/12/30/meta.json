@@ -1,0 +1,55 @@
+{
+  "day": "2026-12-30",
+  "generated_at": "2026-12-31 08:44",
+  "candidates": 170,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "llm_calls": 13,
+  "llm_prompt_tokens": 35878,
+  "llm_completion_tokens": 7492,
+  "llm_cache_hits": 0,
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.48743",
+      "title": "GGUFlash: An Inference Engine for Fast, Lossless Speculative Decoding of Quantized GGUF LLMs",
+      "score": 0.835,
+      "one_liner": "GGUF无损投机解码引擎，解决混合架构状态回滚，实测提速显著",
+      "url": "https://arxiv.org/abs/2612.48743v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.47987",
+      "title": "GhostCake: Your GPU Doesn't Need the Recurrent State",
+      "score": 0.799,
+      "one_liner": "将稀疏线性注意力状态卸载到主机内存，编译生成CPU更新，吞吐大幅提升",
+      "url": "https://arxiv.org/abs/2612.47987v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.48034",
+      "title": "WaveFit: Wave-Aware Split Selection for INT4 KV-Cache Decode Attention",
+      "score": 0.764,
+      "one_liner": "INT4 KV解码注意力波感知切分，混合长度批次内核提速2.87倍",
+      "url": "https://arxiv.org/abs/2612.48034v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.48137",
+      "title": "AgentSession: A Session Protocol for Low-Overhead LLM Agent Serving",
+      "score": 0.736,
+      "one_liner": "agent会话协议，减少重复传输与重渲染，TTFT与线缆开销大幅下降",
+      "url": "https://arxiv.org/abs/2612.48137v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.47734",
+      "title": "How Much Speedup Is Left for Speculative Decoding on MoE Models?",
+      "score": 0.735,
+      "one_liner": "系统分析MoE投机解码加速上限，揭示专家稀疏性限制与卸载场景收益",
+      "url": "https://arxiv.org/abs/2612.47734v1"
+    }
+  ]
+}
