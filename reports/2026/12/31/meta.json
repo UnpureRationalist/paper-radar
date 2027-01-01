@@ -1,0 +1,55 @@
+{
+  "day": "2026-12-31",
+  "generated_at": "2027-01-01 08:59",
+  "candidates": 141,
+  "focus_count": 5,
+  "worth_count": 12,
+  "fulltext": 17,
+  "llm_model": "deepseek-chat",
+  "llm_calls": 13,
+  "llm_prompt_tokens": 35250,
+  "llm_completion_tokens": 7554,
+  "llm_cache_hits": 0,
+  "top": [
+    {
+      "rank": 1,
+      "id": "2612.50342",
+      "title": "MXFP4-BP211: Zero-Overhead Progressive Bit-Plane Decomposition for Per-Request Precision Scaling on Unified-Memory Blackwell MoEs",
+      "score": 0.806,
+      "one_liner": "MXFP4渐进位平面布局实现零开销按请求精度缩放，实测数据扎实",
+      "url": "https://arxiv.org/abs/2612.50342v1"
+    },
+    {
+      "rank": 2,
+      "id": "2612.50965",
+      "title": "Tangra: Adaptive Bidirectional Activation Compression for Attention-FFN Disaggregated MoE Serving",
+      "score": 0.787,
+      "one_liner": "AFD MoE服务中双向自适应激活压缩，按步动态选精度，工程价值高",
+      "url": "https://arxiv.org/abs/2612.50965v1"
+    },
+    {
+      "rank": 3,
+      "id": "2612.50314",
+      "title": "Fenjue & Sharinga: Dual-Loop Verifiable Recursive Self-Improvement for Extreme Single-Stream and Multi-Concurrency LLM Serving",
+      "score": 0.76,
+      "one_liner": "SGLang上单流/多并发统一引擎加自动化RSI优化工厂，实用但表述庞杂",
+      "url": "https://arxiv.org/abs/2612.50314v1"
+    },
+    {
+      "rank": 4,
+      "id": "2612.50663",
+      "title": "Supervise What You Certify: Stop-Harm Prediction for Early Stopping in Reasoning Models",
+      "score": 0.745,
+      "one_liner": "直接监督stop-harm事件做推理早停，带风险认证，省25-38%token",
+      "url": "https://arxiv.org/abs/2612.50663v1"
+    },
+    {
+      "rank": 5,
+      "id": "2612.49994",
+      "title": "PassFlow: Serving Looped LMs One Pass at a Time",
+      "score": 0.745,
+      "one_liner": "循环Transformer分布式服务系统，按层调用切分并逐pass调度，思路新颖",
+      "url": "https://arxiv.org/abs/2612.49994v1"
+    }
+  ]
+}
